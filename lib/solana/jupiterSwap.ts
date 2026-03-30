@@ -984,11 +984,19 @@ export async function buildUnsignedEtfPurchase(
   const etfPda = etfPdaFromDb || getEtfPda(creatorWallet)[0];
   console.log(`[JupiterSwap] ETF PDA: ${etfPda.toBase58()}${etfPdaFromDb ? ' (from database)' : ' (derived)'}`);
 
-  // Build program transaction ONLY if we have the actual PDA from database
-  // This means the ETF was properly initialized on-chain
+  // On-chain buy_etf moves the full purchase amount from the user (fees + escrow into
+  // the ETF PDA). Non-custodial flow also builds Jupiter swaps that spend SOL from the
+  // same wallet. Doing both requires ~2× the SOL and triggers simulation errors like
+  // "Attempt to debit an account but found no record of a prior credit" when balance
+  // is only sufficient for a single leg. Fees + swap principal are handled below via
+  // feeTransaction + swapTransactions only. Set MTF_PROGRAM_BUY_TX=1 on the server to
+  // opt back in (only if your program no longer debits swap principal from the user).
+  const includeProgramBuy =
+    process.env.MTF_PROGRAM_BUY_TX === 'true' || process.env.MTF_PROGRAM_BUY_TX === '1';
+
   let programTransaction: ProgramTransaction | undefined = undefined;
 
-  if (etfPdaFromDb) {
+  if (etfPdaFromDb && includeProgramBuy) {
     try {
       console.log(`[JupiterSwap] Building program transaction (buy_etf)...`);
       const { transaction: programTx } = await buildUnsignedBuyEtf(
@@ -1008,8 +1016,9 @@ export async function buildUnsignedEtfPurchase(
       console.log(`[JupiterSwap] Program transaction built successfully`);
     } catch (error: any) {
       console.error(`[JupiterSwap] Could not build program transaction:`, error.message);
-      // Continue without program transaction - fees and swaps will still work
     }
+  } else if (etfPdaFromDb && !includeProgramBuy) {
+    console.log(`[JupiterSwap] Skipping buy_etf tx (non-custodial swap path; set MTF_PROGRAM_BUY_TX=1 to enable)`);
   } else {
     console.log(`[JupiterSwap] Program transaction skipped (ETF not initialized on-chain)`);
   }

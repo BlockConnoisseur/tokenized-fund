@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, X, Twitter, Loader2 } from 'lucide-react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { Transaction } from '@solana/web3.js';
+import { assertSignedTransactionOk } from '../lib/solanaSimulate';
 import { Buffer } from 'buffer';
 import { apiPost } from '../lib/api';
 import { useToastContext } from '../contexts/ToastContext';
@@ -196,7 +197,13 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       updateToast(toastId, { status: 'pending', message: 'Sign the transaction in your wallet...' });
 
       const tx = Transaction.from(Buffer.from(prepareResponse.transaction, 'base64'));
+      tx.feePayer = publicKey!;
+      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
+      tx.recentBlockhash = blockhash;
+      tx.lastValidBlockHeight = lastValidBlockHeight;
+
       const signedTx = await signTransaction(tx);
+      await assertSignedTransactionOk(connection, signedTx, 'list-etf');
 
       // Step 3: Send
       setCurrentStep('Sending transaction...');

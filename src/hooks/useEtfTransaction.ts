@@ -16,8 +16,39 @@ import {
   Transaction,
   VersionedTransaction,
   SendTransactionError,
+  LAMPORTS_PER_SOL,
 } from '@solana/web3.js';
 import { Buffer } from 'buffer';
+import { assertSignedTransactionOk } from '../lib/solanaSimulate';
+
+async function formatSolanaSendError(connection: any, err: unknown): Promise<string> {
+  if (err instanceof SendTransactionError) {
+    let logLines: string[] = [];
+    try {
+      const logs = await err.getLogs(connection);
+      if (logs?.length) {
+        logLines = logs.filter((l): l is string => typeof l === 'string' && l.length > 0);
+      }
+    } catch {
+      /* ignore log fetch failures */
+    }
+    let msg = err.message || 'Transaction failed';
+    if (
+      msg.includes('no record of a prior credit') ||
+      /insufficient funds/i.test(msg) ||
+      /attempt to debit/i.test(msg)
+    ) {
+      msg +=
+        ' — Usually: this wallet has no SOL on the network the app is using (check Phantom settings match Devnet/Mainnet), or the balance is too small for this purchase plus all swap transactions.';
+    }
+    if (logLines.length) {
+      msg += `\n\nProgram logs:\n${logLines.slice(-40).join('\n')}`;
+    }
+    return msg;
+  }
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
 
 // Helper to check if error is due to expired blockhash
 const isBlockhashExpiredError = (error: any): boolean => {
@@ -97,25 +128,29 @@ const sendSwapWithRetry = async (
 
       const txBuffer = Buffer.from(txBase64, 'base64');
 
-      // Try as VersionedTransaction (Jupiter swaps)
       let signedTx: Transaction | VersionedTransaction;
-      let serializedTx: Uint8Array;
 
       try {
         const versionedTx = VersionedTransaction.deserialize(txBuffer);
         signedTx = await signTransaction(versionedTx as any);
-        serializedTx = (signedTx as VersionedTransaction).serialize();
-      } catch {
-        // Fall back to legacy Transaction
+      } catch (firstErr: any) {
+        if (isUserCancelledError(firstErr)) {
+          throw new Error('Transaction cancelled by user');
+        }
         const legacyTx = Transaction.from(txBuffer);
         const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
         legacyTx.feePayer = publicKey;
         legacyTx.recentBlockhash = blockhash;
         legacyTx.lastValidBlockHeight = lastValidBlockHeight;
-
         signedTx = await signTransaction(legacyTx);
-        serializedTx = (signedTx as Transaction).serialize();
       }
+
+      await assertSignedTransactionOk(connection, signedTx, `swap:${swap.tokenSymbol}`);
+
+      const serializedTx =
+        signedTx instanceof VersionedTransaction
+          ? signedTx.serialize()
+          : (signedTx as Transaction).serialize();
 
       const signature = await connection.sendRawTransaction(serializedTx, {
         skipPreflight: false,
@@ -299,6 +334,19 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
     const signatures: string[] = [];
 
     try {
+      const lamports = await connection.getBalance(publicKey);
+      const solBalance = lamports / LAMPORTS_PER_SOL;
+      const swapN = purchase.swapTransactions?.length ?? 0;
+      const txFeeBuffer = 0.03 + swapN * 0.008;
+      const minRecommended = purchase.totalSolAmount + txFeeBuffer;
+      if (solBalance < minRecommended) {
+        const msg =
+          `Insufficient SOL: need about ${minRecommended.toFixed(3)} SOL (purchase + ~${swapN} swap tx fees) ` +
+          `(wallet has ${solBalance.toFixed(4)} SOL on this RPC). Use the same network in your wallet as in the app (devnet vs mainnet).`;
+        setError(msg);
+        return { success: false, signatures: [], error: msg };
+      }
+
       // Step 1: Sign and send program transaction (registers on-chain, shows on Solscan)
       if (purchase.programTransaction) {
         setCurrentStep('Sign program transaction (registers purchase on-chain)...');
@@ -313,6 +361,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
 
         try {
           const signedProgramTx = await signTransaction(programTx);
+          await assertSignedTransactionOk(connection, signedProgramTx, 'program');
           const programSignature = await connection.sendRawTransaction(signedProgramTx.serialize());
           await connection.confirmTransaction({
             signature: programSignature,
@@ -350,6 +399,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
 
         try {
           const signedFeeTx = await signTransaction(feeTx);
+          await assertSignedTransactionOk(connection, signedFeeTx, 'fees');
           const feeSignature = await connection.sendRawTransaction(signedFeeTx.serialize());
           await connection.confirmTransaction({
             signature: feeSignature,
@@ -419,9 +469,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
       };
     } catch (err: any) {
       console.error('Purchase execution failed:', err);
-      const errorMessage = err instanceof SendTransactionError
-        ? `Transaction failed: ${err.message}`
-        : err.message || 'Transaction failed';
+      const errorMessage = await formatSolanaSendError(connection, err);
 
       setError(errorMessage);
       return {
@@ -501,21 +549,28 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
           const txBuffer = Buffer.from(swap.transaction, 'base64');
 
           let signedTx: Transaction | VersionedTransaction;
-          let serializedTx: Uint8Array;
 
           try {
             const versionedTx = VersionedTransaction.deserialize(txBuffer);
             signedTx = await signTransaction(versionedTx as any);
-            serializedTx = (signedTx as VersionedTransaction).serialize();
-          } catch {
+          } catch (firstErr: any) {
+            if (isUserCancelledError(firstErr)) {
+              throw new Error('Transaction cancelled by user');
+            }
             const legacyTx = Transaction.from(txBuffer);
             const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
             legacyTx.feePayer = publicKey;
             legacyTx.recentBlockhash = blockhash;
             legacyTx.lastValidBlockHeight = lastValidBlockHeight;
             signedTx = await signTransaction(legacyTx);
-            serializedTx = (signedTx as Transaction).serialize();
           }
+
+          await assertSignedTransactionOk(connection, signedTx, `sell-swap:${swap.tokenSymbol}`);
+
+          const serializedTx =
+            signedTx instanceof VersionedTransaction
+              ? signedTx.serialize()
+              : (signedTx as Transaction).serialize();
 
           const swapSignature = await connection.sendRawTransaction(serializedTx, {
             skipPreflight: false,
@@ -560,6 +615,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
 
         try {
           const signedFeeTx = await signTransaction(feeTx);
+          await assertSignedTransactionOk(connection, signedFeeTx, 'sell-fees');
           const feeSignature = await connection.sendRawTransaction(signedFeeTx.serialize());
           await connection.confirmTransaction({
             signature: feeSignature,
@@ -591,11 +647,12 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
       };
     } catch (err: any) {
       console.error('Sell execution failed:', err);
-      setError(err.message);
+      const msg = await formatSolanaSendError(connection, err);
+      setError(msg);
       return {
         success: false,
         signatures,
-        error: err.message,
+        error: msg,
       };
     } finally {
       setIsLoading(false);
