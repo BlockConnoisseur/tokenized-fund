@@ -1,0 +1,7 @@
+add a toast on the top of the page for a transactions (txs) for 1 creating a etf 2 buying and selling a etf. 
+
+pop up, to view tx. once transaction has been finished with solscan link. 
+
+make it where when testing on devnet, and someone purchases a etf as it cant buy the actual memecoin on etf since its on devnet
+it purchases a spl token thats on devnet 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU so when someone adds a memecoin on devnet it converts it in the smart contract to 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU
+devnet usdc depending on a % of the tokens on the smart contract side it should show the 3 transactions of purchasing the usdc with sol 
