@@ -69,6 +69,7 @@
     "cmdk": "1.1.1",
     "crypto-js": "^4.2.0",
     "date-fns": "3.6.0",
+    "es-toolkit": "^1.39.3",
     "embla-carousel-react": "8.6.0",
     "framer-motion": "^12.23.26",
     "input-otp": "1.4.2",
@@ -112,5 +113,8 @@
     "ts-mocha": "^10.0.0",
     "typescript": "^5",
     "vite": "6.3.5"
+  },
+  "overrides": {
+    "es-toolkit": "^1.39.3"
   }
 }
