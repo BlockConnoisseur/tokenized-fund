@@ -78,7 +78,7 @@ export async function fetchDexScreenerData(
       priceData: {
         price: parseFloat(String(pair.priceUsd || '0')),
         marketCap: mc,
-        volume24h: parseFloat(pair.volume?.h24 || '0'),
+        volume24h: parseFloat(String(pair.volume?.h24 ?? '0')),
         priceChange24h: priceChange24hFromPair(pair),
       },
     };

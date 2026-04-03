@@ -10,10 +10,13 @@ export async function assertSignedTransactionOk(
   tx: Transaction | VersionedTransaction,
   label: string
 ): Promise<void> {
-  const sim = await connection.simulateTransaction(tx, {
-    sigVerify: false,
-    commitment: 'processed',
-  });
+  const sim =
+    tx instanceof VersionedTransaction
+      ? await connection.simulateTransaction(tx, {
+          sigVerify: false,
+          commitment: 'processed',
+        })
+      : await connection.simulateTransaction(tx);
 
   if (sim.value.err) {
     const logs =
