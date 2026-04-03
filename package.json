@@ -20,8 +20,7 @@
     "anchor:deploy": "anchor deploy --provider.cluster devnet",
     "anchor:test": "anchor test",
     "test": "ts-mocha -p ./tests/tsconfig.json -t 1000000 tests/**/*.ts",
-    "test:unit": "ts-mocha -p ./tests/tsconfig.json tests/**/*.ts",
-    "test:platform": "ts-mocha -p ./tests/tsconfig.json tests/platform-utils.test.ts"
+    "test:unit": "ts-mocha -p ./tests/tsconfig.json tests/**/*.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.0",

@@ -22,6 +22,7 @@ export default defineConfig({
     assetsDir: 'assets',
   },
   server: {
+    host: true,
     port: 3001,
     proxy: {
       '/api': {

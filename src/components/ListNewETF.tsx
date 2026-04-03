@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Plus, X, Twitter, Loader2 } from 'lucide-react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { Transaction } from '@solana/web3.js';
-import { assertSignedTransactionOk } from '../lib/solanaSimulate';
 import { Buffer } from 'buffer';
 import { apiPost } from '../lib/api';
+import { assetToTokenInfo, heliusGetAsset } from '../lib/helius';
 import { useToastContext } from '../contexts/ToastContext';
 import { useNetwork } from '../contexts/NetworkContext';
-import { marketCapFromPair, pickBestSolanaPair } from '../lib/dexscreenerPair';
 
 interface TokenAllocation {
   id: string;
@@ -42,7 +41,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
   const { publicKey, connected, signTransaction } = useWallet();
   const { connection } = useConnection();
   const { addToast, updateToast } = useToastContext();
-  const { network } = useNetwork();
+  const { network, heliusRpcUrl } = useNetwork();
 
   const [etfName, setEtfName] = useState('');
   const [tweetLink, setTweetLink] = useState('');
@@ -63,19 +62,39 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
     ));
 
     try {
+      // Prefer Helius for metadata (name/symbol/image)
+      if (heliusRpcUrl) {
+        try {
+          const asset = await heliusGetAsset(heliusRpcUrl, address);
+          const info = assetToTokenInfo(asset);
+          if (info.name || info.symbol || info.image) {
+            setTokenAllocations(prev => prev.map(t =>
+              t.id === tokenId ? {
+                ...t,
+                symbol: info.symbol || t.symbol,
+                name: info.name || t.name,
+                image: info.image || t.image,
+              } : t
+            ));
+          }
+        } catch (e) {
+          // Ignore Helius failure and continue
+        }
+      }
+
       // Try DexScreener first
       const dexResponse = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${address}`);
       if (dexResponse.ok) {
         const dexData = await dexResponse.json();
-        const pair = pickBestSolanaPair(dexData.pairs, address);
+        const pair = dexData.pairs?.[0];
         if (pair) {
-          const marketCap = marketCapFromPair(pair);
+          const marketCap = pair.marketCap ? parseFloat(pair.marketCap) : (pair.fdv ? parseFloat(pair.fdv) : 0);
           setTokenAllocations(prev => prev.map(t =>
             t.id === tokenId ? {
               ...t,
               symbol: pair.baseToken?.symbol || 'UNKNOWN',
               name: pair.baseToken?.name || 'Unknown Token',
-              image: pair.info?.imageUrl || `https://tokens.jup.ag/token/${address}/logo`,
+              image: t.image || pair.info?.imageUrl || `https://tokens.jup.ag/token/${address}/logo`,
               marketCap: marketCap,
               loading: false,
             } : t
@@ -138,7 +157,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       return;
     }
     if (!etfName.trim()) {
-      setError('Please enter an MTF name');
+      setError('Please enter a fund name');
       return;
     }
 
@@ -160,7 +179,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       const toastId = addToast({
         type: 'etf_create',
         status: 'pending',
-        message: `Preparing MTF "${etfName}"...`,
+        message: `Preparing Fund "${etfName}"...`,
         network: network === 'mainnet-beta' ? 'mainnet' : 'devnet',
       });
 
@@ -197,13 +216,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       updateToast(toastId, { status: 'pending', message: 'Sign the transaction in your wallet...' });
 
       const tx = Transaction.from(Buffer.from(prepareResponse.transaction, 'base64'));
-      tx.feePayer = publicKey!;
-      const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-      tx.recentBlockhash = blockhash;
-      tx.lastValidBlockHeight = lastValidBlockHeight;
-
       const signedTx = await signTransaction(tx);
-      await assertSignedTransactionOk(connection, signedTx, 'list-etf');
 
       // Step 3: Send
       setCurrentStep('Sending transaction...');
@@ -214,7 +227,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       await connection.confirmTransaction({ signature: txSignature, blockhash, lastValidBlockHeight }, 'confirmed');
 
       // Step 4: Confirm with backend
-      setCurrentStep('Registering MTF...');
+      setCurrentStep('Registering Fund...');
       const confirmResponse = await apiPost<{ success: boolean; error?: string; etf?: any }>('/api/etfs/confirm', {
         name: etfName,
         userWallet: publicKey.toBase58(),
@@ -233,15 +246,15 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       });
 
       if (confirmResponse.success) {
-        updateToast(toastId, { status: 'success', message: `Successfully created MTF "${etfName}"!`, txSignature });
+        updateToast(toastId, { status: 'success', message: `Successfully created Fund "${etfName}"!`, txSignature });
         onNavigate('dashboard');
       } else {
-        updateToast(toastId, { status: 'success', message: `MTF created on-chain!`, txSignature });
+        updateToast(toastId, { status: 'success', message: `Fund created on-chain!`, txSignature });
         onNavigate('dashboard');
       }
     } catch (err: any) {
-      console.error('Error deploying MTF:', err);
-      setError(err?.message || 'Failed to deploy MTF');
+      console.error('Error deploying fund:', err);
+      setError(err?.message || 'Failed to deploy Fund');
     } finally {
       setDeploying(false);
       setCurrentStep('');
@@ -255,13 +268,13 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
     <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold mb-1">Create New MTF</h1>
-        <p className="text-white/60 text-sm">Create a custom Meme Traded Fund on Solana</p>
+        <h1 className="text-2xl font-semibold mb-1">Create New Tokenized Fund</h1>
+        <p className="text-white/50 text-sm">Create a custom Tokenized Fund on Solana</p>
       </div>
 
       {!connected && (
         <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4 mb-6">
-          <p className="text-orange-200 text-sm">Please connect your wallet to create an MTF</p>
+          <p className="text-orange-200 text-sm">Please connect your wallet to create a Tokenized Fund</p>
         </div>
       )}
 
@@ -274,20 +287,20 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="flex flex-col space-y-6">
-          {/* MTF Name */}
-          <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
-            <label className="block text-sm text-white/60 mb-3">MTF Name</label>
+          {/* Fund Name */}
+          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+            <label className="block text-sm text-white/60 mb-3">Fund Name</label>
             <input
               type="text"
               value={etfName}
               onChange={(e) => setEtfName(e.target.value)}
-              placeholder="My Custom Token MTF"
+              placeholder="My Custom Tokenized Fund"
               className="w-full px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white placeholder:text-white/30 focus:outline-none focus:border-white/10 transition-all"
             />
           </div>
 
           {/* Twitter Link */}
-          <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6 flex-1 flex flex-col justify-between">
+          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6 flex-1 flex flex-col justify-between">
             <div>
               <label className="block text-sm text-white/60 mb-2 flex items-center gap-2">
                 <Twitter className="w-4 h-4" />
@@ -301,13 +314,13 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                 className="w-full px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white placeholder:text-white/30 focus:outline-none focus:border-white/10 transition-all"
               />
             </div>
-            <p className="text-xs text-white/40 mt-2">Share a tweet showing your conviction for this MTF</p>
+            <p className="text-xs text-white/40 mt-2">Share a tweet showing your conviction for this fund</p>
           </div>
         </div>
 
         {/* Right Column - Token Allocations */}
         <div className="space-y-6">
-          <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
             <div className="flex items-center justify-between mb-4">
               <label className="block text-sm text-white/60">Token Allocations</label>
               <div className={`text-sm ${Math.abs(parseFloat(total) - 100) < 0.01 ? 'text-emerald-400' : 'text-orange-400'}`}>
@@ -381,7 +394,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
 
       {/* Summary Card */}
       <div className="mt-6 max-w-md mx-auto">
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
           <h3 className="text-sm font-medium text-white/80 mb-4">Summary</h3>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
@@ -395,7 +408,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-white/40">MTF Status</span>
+              <span className="text-sm text-white/40">Fund Status</span>
               <span className={`text-sm ${isValid ? 'text-emerald-400' : 'text-white/40'}`}>
                 {isValid ? 'Ready to Deploy' : 'Incomplete'}
               </span>
@@ -406,10 +419,10 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
 
       {/* Progress */}
       {deploying && currentStep && (
-        <div className="mt-6 max-w-md mx-auto bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+        <div className="mt-6 max-w-md mx-auto bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
-            <span className="text-blue-200 text-sm">{currentStep}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+            <span className="text-cyan-200 text-sm">{currentStep}</span>
           </div>
         </div>
       )}
@@ -428,7 +441,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
           disabled={!isValid || deploying}
           className={`flex-1 py-3 rounded-lg transition-all flex items-center justify-center gap-2 ${
             isValid && !deploying
-              ? 'bg-blue-600 text-white hover:bg-blue-500'
+              ? 'bg-cyan-500 text-black hover:bg-cyan-400 font-semibold'
               : 'bg-white/5 text-white/40 border border-white/5 cursor-not-allowed'
           }`}
         >
@@ -438,7 +451,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
               Deploying...
             </>
           ) : (
-            'Deploy MTF'
+            'Deploy Fund'
           )}
         </button>
       </div>

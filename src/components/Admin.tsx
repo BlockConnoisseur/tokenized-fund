@@ -287,7 +287,7 @@ export function Admin() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-            <p className="text-white/60 mt-1">MemeETF Platform Statistics</p>
+            <p className="text-white/60 mt-1">Tokenized Fund Platform Statistics</p>
           </div>
           <div className="flex items-center gap-4">
             <button
@@ -320,7 +320,7 @@ export function Admin() {
                   <div className="p-2 bg-blue-500/20 rounded-lg">
                     <Layers className="w-5 h-5 text-blue-400" />
                   </div>
-                  <span className="text-white/60">Total ETFs</span>
+                  <span className="text-white/60">Total Funds</span>
                 </div>
                 <p className="text-3xl font-bold">{stats.database.totalEtfs}</p>
               </div>
@@ -337,8 +337,8 @@ export function Admin() {
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-purple-500/20 rounded-lg">
-                    <Activity className="w-5 h-5 text-purple-400" />
+                  <div className="p-2 bg-cyan-500/20 rounded-lg">
+                    <Activity className="w-5 h-5 text-cyan-400" />
                   </div>
                   <span className="text-white/60">Total Transactions</span>
                 </div>
@@ -397,12 +397,12 @@ export function Admin() {
             {/* KOL Label Management */}
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-purple-500/20 rounded-lg">
-                  <Tag className="w-5 h-5 text-purple-400" />
+                <div className="p-2 bg-cyan-500/20 rounded-lg">
+                  <Tag className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold">KOL Labels</h2>
-                  <p className="text-white/60 text-sm">Accounts with KOL label will have their ETFs shown in listings</p>
+                  <p className="text-white/60 text-sm">Accounts with KOL label will have their funds shown in listings</p>
                 </div>
               </div>
 
@@ -413,12 +413,12 @@ export function Admin() {
                   value={newWallet}
                   onChange={(e) => setNewWallet(e.target.value)}
                   placeholder="Wallet address"
-                  className="flex-1 px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-purple-500/50"
+                  className="flex-1 px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-cyan-500/50"
                 />
                 <select
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
-                  className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
+                  className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-cyan-500/50"
                 >
                   <option value="KOL">KOL</option>
                   <option value="VIP">VIP</option>
@@ -426,7 +426,7 @@ export function Admin() {
                 </select>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-all flex items-center gap-2"
+                  className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-lg transition-all flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Add
@@ -442,7 +442,7 @@ export function Admin() {
               {/* Labels list */}
               {loadingLabels ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
+                  <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
                 </div>
               ) : userLabels.length > 0 ? (
                 <div className="space-y-2">
@@ -454,7 +454,7 @@ export function Admin() {
                       <div className="flex items-center gap-3">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           label.label === 'KOL'
-                            ? 'bg-purple-500/20 text-purple-300'
+                            ? 'bg-cyan-500/20 text-cyan-300'
                             : label.label === 'VIP'
                             ? 'bg-yellow-500/20 text-yellow-300'
                             : 'bg-blue-500/20 text-blue-300'
@@ -485,7 +485,7 @@ export function Admin() {
 
             {/* Recent ETFs */}
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
-              <h2 className="text-xl font-semibold mb-4">Recent ETFs</h2>
+              <h2 className="text-xl font-semibold mb-4">Recent Funds</h2>
               {stats.database.recentEtfs.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -535,7 +535,7 @@ export function Admin() {
                   </table>
                 </div>
               ) : (
-                <p className="text-white/40 text-center py-8">No ETFs created yet</p>
+                <p className="text-white/40 text-center py-8">No funds created yet</p>
               )}
             </div>
 

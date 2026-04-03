@@ -12,6 +12,7 @@ import {
 } from '@tanstack/react-table';
 import { ArrowUpDown, Wallet, ExternalLink } from 'lucide-react';
 import { useWallet } from '@solana/wallet-adapter-react';
+import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { useNetwork } from '../contexts/NetworkContext';
 import { apiGet } from '../lib/api';
 
@@ -50,11 +51,13 @@ const getExplorerUrl = (signature: string, network: string) => {
 export function Rewards() {
   const { network } = useNetwork();
   const { publicKey, connected } = useWallet();
+  const { setVisible } = useWalletModal();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalFees, setTotalFees] = useState(0);
   const [unclaimedFees, setUnclaimedFees] = useState(0);
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (connected && publicKey) {
@@ -63,6 +66,7 @@ export function Rewards() {
       setTransactions([]);
       setTotalFees(0);
       setUnclaimedFees(0);
+      setError(null);
       setLoading(false);
     }
   }, [connected, publicKey, network]);
@@ -72,9 +76,9 @@ export function Rewards() {
 
     try {
       setLoading(true);
+      setError(null);
       const data = await apiGet<RewardsResponse>(
-        `/api/rewards?creator=${publicKey.toBase58()}&network=${network}`,
-        { success: true, transactions: [], totalFees: 0, unclaimedFees: 0 }
+        `/api/rewards?creator=${publicKey.toBase58()}&network=${network}`
       );
 
       if (data.success) {
@@ -84,6 +88,7 @@ export function Rewards() {
       }
     } catch (error) {
       console.error('Failed to fetch rewards:', error);
+      setError((error as any)?.message || 'Failed to load rewards');
       setTransactions([]);
     } finally {
       setLoading(false);
@@ -94,7 +99,7 @@ export function Rewards() {
   const tableData: RewardTransaction[] = useMemo(() => {
     return transactions.map((tx, index) => ({
       id: String(index + 1),
-      mtfName: tx.etfName || 'Unknown MTF',
+      mtfName: tx.etfName || 'Unknown Fund',
       txid: tx.signature ? `${tx.signature.slice(0, 10)}...` : '-',
       txidFull: tx.signature || '',
       amount: `+${tx.amount.toFixed(4)} SOL`,
@@ -111,7 +116,7 @@ export function Rewards() {
             className="flex items-center gap-2 hover:text-white/80 transition-colors"
             onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           >
-            MTF Name
+            Fund Name
             <ArrowUpDown className="h-4 w-4" />
           </button>
         );
@@ -186,12 +191,22 @@ export function Rewards() {
         <div className="mb-6">
           <h1 className="text-2xl font-semibold mb-1">Rewards</h1>
           <p className="text-sm text-white/60">
-            Track your earnings from MTF creation and trading fees
+            Track your earnings from fund creation and trading fees
           </p>
         </div>
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-12 text-center">
-          <Wallet className="w-12 h-12 mx-auto mb-4 text-white/20" />
-          <p className="text-white/60 text-lg">Connect your wallet to view your rewards</p>
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/[0.06] p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
+            <Wallet className="w-6 h-6 text-white/25" />
+          </div>
+          <p className="text-white/70 text-lg font-bold mb-1">Connect wallet</p>
+          <p className="text-xs text-white/30 mb-6">Claim creation fees and track payouts</p>
+          <button
+            onClick={() => setVisible(true)}
+            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-sm font-bold"
+            style={{ transition: 'transform 100ms, background-color 150ms', boxShadow: '0 0 24px rgba(34,211,238,0.2)' }}
+          >
+            Connect Wallet
+          </button>
         </div>
       </div>
     );
@@ -201,15 +216,19 @@ export function Rewards() {
     <div className="p-6">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold mb-1">Rewards</h1>
-        <p className="text-sm text-white/60">
-          Track your earnings from MTF creation and trading fees
-        </p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-1">Tokenized Fund</p>
+        <h1 className="text-3xl font-black tracking-tight">Rewards</h1>
       </div>
+
+      {error && (
+        <div className="mb-6 rounded-2xl border border-red-500/20 bg-red-500/10 p-4">
+          <p className="text-red-300 text-sm">{error}</p>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
           <p className="text-sm text-white/40 mb-2">Total Earnings</p>
           {loading ? (
             <Skeleton className="h-8 w-24" />
@@ -219,7 +238,7 @@ export function Rewards() {
             </p>
           )}
         </div>
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
           <p className="text-sm text-white/40 mb-2">Unclaimed</p>
           {loading ? (
             <Skeleton className="h-8 w-24" />
@@ -229,7 +248,7 @@ export function Rewards() {
             </p>
           )}
         </div>
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
           <p className="text-sm text-white/40 mb-2">Total Investors</p>
           {loading ? (
             <Skeleton className="h-8 w-16" />
@@ -237,7 +256,7 @@ export function Rewards() {
             <p className="text-2xl font-semibold">{totalInvestors}</p>
           )}
         </div>
-        <div className="bg-[#1a1a1a] rounded-xl border border-white/5 p-6">
+        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
           <p className="text-sm text-white/40 mb-2">Transactions</p>
           {loading ? (
             <Skeleton className="h-8 w-16" />
@@ -248,9 +267,9 @@ export function Rewards() {
       </div>
 
       {/* Data Table */}
-      <div className="bg-[#1a1a1a] rounded-xl border border-white/5 overflow-hidden">
+      <div className="bg-[#0d0d14] rounded-2xl border border-white/5 overflow-hidden">
         <div className="px-6 py-4 border-b border-white/5">
-          <h2 className="text-lg font-medium">Fee Transactions</h2>
+          <h2 className="text-base font-bold">Fee Transactions</h2>
         </div>
 
         {loading ? (
@@ -297,7 +316,7 @@ export function Rewards() {
                 ) : (
                   <tr>
                     <td colSpan={columns.length} className="h-24 text-center text-white/40">
-                      No fee transactions yet. Create an MTF and earn 0.5% on every purchase!
+                      No fee transactions yet. Create a fund and earn 0.5% on every purchase!
                     </td>
                   </tr>
                 )}

@@ -2,12 +2,14 @@ import { Wallet, Trash2, Twitter, LogOut, Loader2, ExternalLink, Settings as Set
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useWallet } from '@solana/wallet-adapter-react';
+import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { Connection, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { apiGet, apiPost } from '../lib/api';
 import { useNetwork } from '../contexts/NetworkContext';
 
 export function Settings() {
   const { publicKey, disconnect, connected } = useWallet();
+  const { setVisible } = useWalletModal();
   const { rpcEndpoint, isDevnet } = useNetwork();
   const [xUsername, setXUsername] = useState('');
   const [isXConnected, setIsXConnected] = useState(false);
@@ -56,22 +58,22 @@ export function Settings() {
 
   // Check for OAuth callback
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get('code');
-    const state = params.get('state');
-    const errorParam = params.get('error');
+    const errorParam = sessionStorage.getItem('x_oauth_error');
+    const code = sessionStorage.getItem('x_oauth_code');
+    const state = sessionStorage.getItem('x_oauth_state');
 
     if (errorParam) {
+      setActiveSection('x-account');
       setError(`X OAuth error: ${errorParam}`);
-      window.history.replaceState({}, '', window.location.pathname);
+      sessionStorage.removeItem('x_oauth_error');
       return;
     }
 
     if (code && state && publicKey) {
-      // Handle OAuth callback
+      setActiveSection('x-account');
       handleXOAuthCallback(code, state);
-      // Clean URL
-      window.history.replaceState({}, '', window.location.pathname);
+      sessionStorage.removeItem('x_oauth_code');
+      sessionStorage.removeItem('x_oauth_state');
     }
   }, [publicKey]);
 
@@ -266,19 +268,30 @@ export function Settings() {
 
       {/* Error/Success Messages */}
       {error && (
-        <div className="mb-6 rounded-xl border border-red-500/50 bg-red-500/10 p-4">
+        <div className="mb-6 rounded-2xl border border-red-500/50 bg-red-500/10 p-4">
           <p className="text-red-300">{error}</p>
         </div>
       )}
       {success && (
-        <div className="mb-6 rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-4">
+        <div className="mb-6 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 p-4">
           <p className="text-emerald-300">{success}</p>
         </div>
       )}
 
       {!connected ? (
-        <div className="rounded-2xl border border-white/10 backdrop-blur-sm p-12 text-center">
-          <p className="text-white/60 text-lg">Connect your wallet to access settings</p>
+        <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d14] p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
+            <Wallet className="w-6 h-6 text-white/25" />
+          </div>
+          <p className="text-white/70 text-lg font-bold mb-1">Connect wallet</p>
+          <p className="text-xs text-white/30 mb-6">Manage wallet settings and connect X</p>
+          <button
+            onClick={() => setVisible(true)}
+            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-sm font-bold"
+            style={{ transition: 'transform 100ms, background-color 150ms', boxShadow: '0 0 24px rgba(34,211,238,0.2)' }}
+          >
+            Connect Wallet
+          </button>
         </div>
       ) : (
         <div className="flex gap-8">
@@ -332,7 +345,7 @@ export function Settings() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-xl border border-white/10">
+                  <div className="flex items-center justify-between p-5 rounded-lg border border-white/20">
                     <div className="space-y-1">
                       <p className="text-sm text-white">Connected Wallet</p>
                       <p className="text-lg">{publicKey ? truncateAddress(publicKey.toBase58()) : 'Not connected'}</p>
@@ -346,7 +359,7 @@ export function Settings() {
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-5 rounded-xl border border-white/10">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-white/10">
                     <div className="space-y-1">
                       <p className="text-sm text-white">Wallet Balance ({isDevnet ? 'Devnet' : 'Mainnet'})</p>
                       <p className="text-lg">
@@ -378,7 +391,7 @@ export function Settings() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-xl border border-white/10">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-white/10">
                     <div className="flex-1">
                       <p className="text-lg">X (Twitter) Account</p>
                       <p className="text-sm text-white mt-1">
@@ -412,7 +425,7 @@ export function Settings() {
                   </div>
 
                   <p className="text-xs text-white/60 px-2">
-                    Connecting your X account allows you to appear on leaderboards and share your ETF performance.
+                    Connecting your X account allows you to appear on leaderboards and share your fund performance.
                   </p>
                 </div>
               </div>
@@ -427,7 +440,7 @@ export function Settings() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-xl border border-red-500/20">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-red-500/20">
                     <div className="flex-1">
                       <p className="text-lg text-white">Permanently Delete Account</p>
                       <p className="text-sm text-white mt-1">

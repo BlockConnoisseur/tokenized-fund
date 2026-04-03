@@ -3,13 +3,31 @@ import { clusterApiUrl } from '@solana/web3.js';
 
 export type Network = 'devnet' | 'mainnet-beta';
 
-// Mainnet RPC - use environment variable, fallback to public endpoint
-const MAINNET_RPC = process.env.MAINNET_RPC_URL || 'https://api.mainnet-beta.solana.com';
+const HELIUS_API_KEY = import.meta.env.VITE_HELIUS_API_KEY as string | undefined;
+const MAINNET_RPC_OVERRIDE = import.meta.env.VITE_MAINNET_RPC_URL as string | undefined;
+
+function getHeliusRpcUrl(network: Network): string | null {
+  if (!HELIUS_API_KEY) return null;
+  return network === 'mainnet-beta'
+    ? `https://mainnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`
+    : `https://beta.helius-rpc.com/?api-key=${HELIUS_API_KEY}`;
+}
+
+function sanitizeRpcOverride(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const isHelius = url.includes('helius-rpc.com');
+  if (isHelius && !url.includes('api-key=')) return undefined;
+  return url;
+}
+
+// Mainnet RPC - allow override, then Helius, then public endpoint
+const FALLBACK_MAINNET_RPC = 'https://api.mainnet-beta.solana.com';
 
 interface NetworkContextType {
   network: Network;
   setNetwork: (network: Network) => void;
   rpcEndpoint: string;
+  heliusRpcUrl: string | null;
   isDevnet: boolean;
 }
 
@@ -19,10 +37,17 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
   // Default to devnet
   const [network, setNetworkState] = useState<Network>('devnet');
 
+  const heliusRpcUrl = getHeliusRpcUrl(network);
+  const rpcOverride = sanitizeRpcOverride(MAINNET_RPC_OVERRIDE);
+
   // Get RPC endpoint based on network
+  // IMPORTANT:
+  // - rpcEndpoint is used for signing/sending transactions (blockhash, confirms, etc.)
+  // - heliusRpcUrl is used for metadata (getAsset/getAssetBatch)
+  // If the Helius key is missing/forbidden, we still must allow transactions to work.
   const rpcEndpoint = network === 'devnet'
     ? clusterApiUrl('devnet')
-    : MAINNET_RPC;
+    : (rpcOverride || FALLBACK_MAINNET_RPC);
 
   const isDevnet = network === 'devnet';
 
@@ -41,7 +66,7 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <NetworkContext.Provider value={{ network, setNetwork, rpcEndpoint, isDevnet }}>
+    <NetworkContext.Provider value={{ network, setNetwork, rpcEndpoint, heliusRpcUrl, isDevnet }}>
       {children}
     </NetworkContext.Provider>
   );

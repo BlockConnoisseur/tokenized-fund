@@ -58,7 +58,7 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end pt-20 pr-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-6">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -66,24 +66,25 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
       />
 
       {/* Modal */}
-      <div className="relative border border-white/20 rounded-2xl w-full max-w-md shadow-2xl bg-black/90">
+      <div className="relative w-full max-w-md shadow-2xl bg-[#0d0d14] border border-white/[0.08] rounded-2xl overflow-hidden">
         <div className="p-6 space-y-6">
           {/* Header */}
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <h2 className="text-2xl text-white">Wallet</h2>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Tokenized Fund</p>
+              <h2 className="text-2xl font-black tracking-tight text-white">Wallet</h2>
               {loading ? (
                 <div className="flex items-center gap-2 mt-2">
                   <Loader2 className="w-5 h-5 animate-spin text-white/60" />
                   <p className="text-white/60">Loading...</p>
                 </div>
               ) : (
-                <p className="text-3xl mt-2 text-white">{walletBalance.toFixed(4)} SOL</p>
+                <p className="text-3xl mt-2 font-black text-white">{walletBalance.toFixed(4)} SOL</p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/5 rounded-lg transition-all"
+              className="p-2 hover:bg-white/5 rounded-xl transition-all"
             >
               <X className="w-5 h-5 text-white/60" />
             </button>
@@ -94,12 +95,12 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
             <div className="pt-4 border-t border-white/10">
               <p className="text-sm text-white/60 mb-2">Connected Address</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 text-sm text-white bg-white/5 px-3 py-2 rounded-lg truncate">
+                <code className="flex-1 text-sm text-white bg-black/30 px-3 py-2 rounded-xl truncate border border-white/[0.06]">
                   {publicKey.toBase58()}
                 </code>
                 <button
                   onClick={copyAddress}
-                  className="p-2 hover:bg-white/10 rounded-lg transition-all"
+                  className="p-2 hover:bg-white/10 rounded-xl transition-all"
                   title="Copy address"
                 >
                   {copied ? (
@@ -124,7 +125,7 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
           </div>
 
           {/* Info Box */}
-          <div className="rounded-lg bg-black border border-white/10 p-4">
+          <div className="rounded-xl bg-black/30 border border-white/[0.06] p-4">
             <p className="text-sm text-white/80">
               This is a <strong>non-custodial</strong> platform. Your tokens stay in your wallet.
               You sign transactions directly with Phantom/Solflare.
@@ -137,7 +138,7 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
               href={explorerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 rounded-lg bg-black border border-white/10 text-white hover:bg-white/5 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-black/20 border border-white/[0.08] text-white hover:bg-white/5 transition-all flex items-center justify-center gap-2"
             >
               <ExternalLink className="w-4 h-4" />
               View on Solscan
@@ -145,7 +146,7 @@ export function WalletModal({ isOpen, onClose }: WalletModalProps) {
 
             <button
               onClick={handleDisconnect}
-              className="w-full py-3 rounded-lg bg-black border border-red-500 text-red-300 hover:bg-red-500/10 transition-all"
+              className="w-full py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 hover:bg-red-500/15 transition-all"
             >
               Disconnect Wallet
             </button>

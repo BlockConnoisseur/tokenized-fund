@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { WalletContextProvider } from './components/providers/WalletProvider';
 import { Sidebar } from './components/Sidebar';
-import { TopBar } from './components/TopBar';
 import { Dashboard } from './components/Dashboard';
 import { Listings } from './components/Listings';
 import { ETFDetail } from './components/ETFDetail';
@@ -25,6 +24,29 @@ export default function App() {
   const [navData, setNavData] = useState<NavigationData>({});
   const [isAdminPage, setIsAdminPage] = useState(false);
   const { toasts, addToast, updateToast, removeToast } = useToast();
+
+  // X OAuth callback handling (global)
+  // Ensures redirect_uri can be '/' (SPA) and we still complete the flow in Settings.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const state = params.get('state');
+    const error = params.get('error');
+
+    if (error) {
+      sessionStorage.setItem('x_oauth_error', error);
+      window.history.replaceState({}, '', window.location.pathname);
+      setActiveTab('settings');
+      return;
+    }
+
+    if (code && state) {
+      sessionStorage.setItem('x_oauth_code', code);
+      sessionStorage.setItem('x_oauth_state', state);
+      window.history.replaceState({}, '', window.location.pathname);
+      setActiveTab('settings');
+    }
+  }, []);
 
   // Check if we're on the admin page
   useEffect(() => {
@@ -97,16 +119,18 @@ export default function App() {
     <NetworkProvider>
       <WalletContextProvider>
         <ToastProvider value={{ addToast, updateToast, removeToast }}>
-          <div className="min-h-screen bg-[#0a0a0a] text-white flex">
+          <div className="min-h-screen bg-[#06060b] text-white flex flex-col">
+            {/* Subtle ambient glow — tinted neutral per impeccable color principles */}
+            <div
+              className="pointer-events-none fixed inset-x-0 top-0 h-[500px] z-0"
+              style={{ background: 'radial-gradient(ellipse 90% 55% at 50% -5%, rgba(34,211,238,0.1) 0%, transparent 65%)' }}
+            />
             <Sidebar activeTab={activeTab} onTabChange={handleNavigate} />
-            <div className="flex-1 flex flex-col">
-              <TopBar />
-              <main className="flex-1 overflow-auto">
-                <ErrorBoundary>
-                  {renderContent()}
-                </ErrorBoundary>
-              </main>
-            </div>
+            <main className="flex-1 overflow-auto relative z-10">
+              <ErrorBoundary>
+                {renderContent()}
+              </ErrorBoundary>
+            </main>
             <ToastContainer toasts={toasts} onClose={removeToast} />
           </div>
         </ToastProvider>

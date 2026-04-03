@@ -1,8 +1,5 @@
-// In dev, Vite runs on 3002, Next.js API on 3000
-// In prod, both are on same domain
-const API_BASE_URL = typeof window !== 'undefined' && window.location.hostname === 'localhost' 
-  ? 'http://localhost:3000' 
-  : '';
+// Vite proxies /api → http://localhost:3000 (Next.js), so always use relative paths
+const API_BASE_URL = '';
 
 export async function apiGet<T>(endpoint: string, fallbackData?: T): Promise<T> {
   try {

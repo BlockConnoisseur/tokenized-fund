@@ -37,7 +37,7 @@ export function Navigation({ activeTab, onTabChange }: NavigationProps) {
               className="flex items-center gap-2 text-xl tracking-tight hover:opacity-80 transition-opacity"
             >
               <TokenCloud size={40} />
-              MTF
+              Tokenized Fund
             </button>
             
             {/* Navigation Links */}
