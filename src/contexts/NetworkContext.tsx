@@ -34,8 +34,8 @@ interface NetworkContextType {
 const NetworkContext = createContext<NetworkContextType | undefined>(undefined);
 
 export function NetworkProvider({ children }: { children: React.ReactNode }) {
-  // Default to devnet
-  const [network, setNetworkState] = useState<Network>('devnet');
+  // Default to mainnet (localStorage overrides on mount when set)
+  const [network, setNetworkState] = useState<Network>('mainnet-beta');
 
   const heliusRpcUrl = getHeliusRpcUrl(network);
   const rpcOverride = sanitizeRpcOverride(MAINNET_RPC_OVERRIDE);

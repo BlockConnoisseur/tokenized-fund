@@ -268,7 +268,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
           userWallet: publicKey.toBase58(),
           creatorWallet: params.creatorWallet,
           tokens: params.tokens,
-          network: params.network || 'devnet',
+          network: params.network || 'mainnet-beta',
         }),
       });
 
@@ -485,7 +485,7 @@ export function useEtfTransaction(): UseEtfTransactionReturn {
           userWallet: publicKey.toBase58(),
           creatorWallet: params.creatorWallet,
           tokens: params.tokens,
-          network: params.network || 'devnet',
+          network: params.network || 'mainnet-beta',
         }),
       });
 

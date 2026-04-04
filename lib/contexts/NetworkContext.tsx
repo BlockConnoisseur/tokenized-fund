@@ -15,8 +15,8 @@ interface NetworkContextType {
 const NetworkContext = createContext<NetworkContextType | undefined>(undefined);
 
 export function NetworkProvider({ children }: { children: React.ReactNode }) {
-  // Default to devnet
-  const [network, setNetworkState] = useState<Network>('devnet');
+  // Default to mainnet (localStorage overrides on mount when set)
+  const [network, setNetworkState] = useState<Network>('mainnet-beta');
 
   // Get RPC endpoint based on network
   const rpcEndpoint = network === 'devnet'
