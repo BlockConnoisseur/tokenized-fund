@@ -1,32 +1,36 @@
-import { FC, ReactNode, useMemo } from 'react';
-import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
-import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
-import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
-import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
-import { clusterApiUrl } from '@solana/web3.js';
-import { useNetwork } from '../../contexts/NetworkContext';
+import { useMemo, type FC, type ReactNode } from 'react'
+import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react'
+import {
+	CoinbaseWalletAdapter,
+	LedgerWalletAdapter,
+	PhantomWalletAdapter,
+	SolflareWalletAdapter,
+	TrustWalletAdapter,
+} from '@solana/wallet-adapter-wallets'
+import { useNetwork } from '../../contexts/NetworkContext'
+import { WalletModalUIProvider } from '../../contexts/WalletModalContext'
 
-import '@solana/wallet-adapter-react-ui/styles.css';
+export const WalletContextProvider: FC<{ children: ReactNode }> = ({
+	children,
+}) => {
+	const { rpcEndpoint } = useNetwork()
 
-export const WalletContextProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const { rpcEndpoint } = useNetwork();
+	const wallets = useMemo(
+		() => [
+			new PhantomWalletAdapter(),
+			new SolflareWalletAdapter(),
+			new CoinbaseWalletAdapter(),
+			new TrustWalletAdapter(),
+			new LedgerWalletAdapter(),
+		],
+		[],
+	)
 
-  const wallets = useMemo(
-    () => [
-      new PhantomWalletAdapter(),
-      new SolflareWalletAdapter(),
-    ],
-    []
-  );
-
-  return (
-    <ConnectionProvider endpoint={rpcEndpoint}>
-      <WalletProvider wallets={wallets} autoConnect>
-        <WalletModalProvider>{children}</WalletModalProvider>
-      </WalletProvider>
-    </ConnectionProvider>
-  );
-};
-
-
-
+	return (
+		<ConnectionProvider endpoint={rpcEndpoint}>
+			<WalletProvider wallets={wallets} autoConnect>
+				<WalletModalUIProvider>{children}</WalletModalUIProvider>
+			</WalletProvider>
+		</ConnectionProvider>
+	)
+}

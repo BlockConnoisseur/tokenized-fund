@@ -1,144 +1,190 @@
-import { LayoutDashboard, List, BarChart3, Briefcase, Gift, Settings, Plus, Search, Wallet } from 'lucide-react';
-import { useState } from 'react';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { useWalletModal } from '@solana/wallet-adapter-react-ui';
-import { Switch } from './ui/switch';
-import { useNetwork } from '../contexts/NetworkContext';
-import { WalletModal } from './WalletModal';
+import {
+	LayoutDashboard,
+	List,
+	BarChart3,
+	Briefcase,
+	Gift,
+	Settings,
+	Plus,
+	Wallet,
+	Menu,
+	X,
+} from 'lucide-react'
+import { useState } from 'react'
+import { useWallet } from '@solana/wallet-adapter-react'
+import { formatAddress } from '../lib/format'
+import { useWalletModalUI } from '../contexts/WalletModalContext'
+import { AppLogo } from './ui/app-logo'
+import { ThemeToggle } from './ui/theme-toggle'
+import { XLink } from './ui/x-icon'
 
 interface SidebarProps {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
+	activeTab: string
+	onTabChange: (tab: string) => void
 }
 
+const NAV_ITEMS = [
+	{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+	{ id: 'listings', label: 'Funds', icon: List },
+	{ id: 'leaderboard', label: 'Leaderboard', icon: BarChart3 },
+	{ id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+	{ id: 'rewards', label: 'Rewards', icon: Gift },
+] as const
+
 export function Sidebar({ activeTab, onTabChange }: SidebarProps) {
-  const { connected, publicKey } = useWallet();
-  const { setVisible } = useWalletModal();
-  const { network, setNetwork } = useNetwork();
-  const [showWalletModal, setShowWalletModal] = useState(false);
-  const isMainnet = network === 'mainnet-beta';
+	const { connected, publicKey } = useWallet()
+	const { openConnect, openAccount } = useWalletModalUI()
+	const [mobileOpen, setMobileOpen] = useState(false)
 
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'listings', label: 'Listings', icon: List },
-    { id: 'leaderboard', label: 'Leaderboard', icon: BarChart3 },
-    { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
-    { id: 'rewards', label: 'Rewards', icon: Gift },
-  ];
+	const handleWalletClick = () => {
+		if (connected) {
+			openAccount()
+		} else {
+			openConnect()
+		}
+	}
 
-  const handleWalletClick = () => {
-    if (connected) {
-      setShowWalletModal(true);
-    } else {
-      setVisible(true);
-    }
-  };
+	const navigate = (tab: string) => {
+		onTabChange(tab)
+		setMobileOpen(false)
+	}
 
-  const shortenAddress = (address: string) => `${address.slice(0, 4)}...${address.slice(-4)}`;
+	const navLinkClass = (id: string) =>
+		activeTab === id ? 'mtf-nav-link mtf-nav-link-active' : 'mtf-nav-link'
 
-  return (
-    <>
-      <header className="relative h-14 bg-[#06060b]/95 border-b border-white/[0.06] flex items-center px-5 gap-4 sticky top-0 z-50 backdrop-blur-xl">
-        {/* Logo */}
-        <button
-          onClick={() => onTabChange('dashboard')}
-          className="flex items-center gap-2.5 flex-shrink-0 mr-1"
-        >
-          <div className="w-8 h-8 rounded-xl bg-black/30 border border-white/[0.08] flex items-center justify-center flex-shrink-0 overflow-hidden">
-            <img src="/tf.png" alt="Tokenized Fund" className="w-full h-full object-cover" />
-          </div>
-          <div className="hidden sm:flex flex-col leading-none gap-0.5">
-            <span className="text-xs font-black tracking-tight text-white">Tokenized</span>
-            <span className="text-[10px] font-bold text-cyan-400 tracking-[0.2em] uppercase">Fund</span>
-          </div>
-        </button>
+	return (
+		<>
+			<header className="sticky top-0 z-50 border-b border-mtf-border bg-mtf-bg">
+				<div className="mx-auto flex min-h-[5rem] w-full max-w-[90rem] items-center gap-8 px-5 py-3.5 sm:px-8 lg:px-10">
+					<button
+						type="button"
+						onClick={() => navigate('dashboard')}
+						className="shrink-0"
+						aria-label="Dexora home"
+					>
+						<AppLogo
+							showWordmark
+							className="h-9 w-9"
+							wordmarkClassName="font-heading text-lg font-bold tracking-tight text-mtf-text"
+						/>
+					</button>
 
-        <div className="h-5 w-px bg-white/5 hidden sm:block" />
+					<nav
+						className="hidden min-w-0 flex-1 items-center justify-evenly lg:flex"
+						aria-label="Main"
+					>
+						{NAV_ITEMS.map((item) => {
+							const Icon = item.icon
+							return (
+								<button
+									key={item.id}
+									type="button"
+									onClick={() => navigate(item.id)}
+									className={navLinkClass(item.id)}
+								>
+									<Icon className="h-4 w-4 shrink-0" />
+									{item.label}
+								</button>
+							)
+						})}
+					</nav>
 
-        {/* Nav Links */}
-        <nav className="flex items-center gap-0.5 flex-1 overflow-x-auto no-scrollbar">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onTabChange(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
-                  activeTab === item.id
-                    ? 'bg-white/8 text-white'
-                    : 'text-white/45 hover:text-white/80 hover:bg-white/[0.04]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+					<div className="ml-auto flex shrink-0 items-center gap-5 lg:ml-0">
+						<button
+							type="button"
+							onClick={() => navigate('list-new-etf')}
+							className="mtf-btn-primary hidden px-5 py-2.5 text-sm sm:inline-flex"
+						>
+							<Plus className="h-4 w-4" />
+							Create fund
+						</button>
 
-        {/* Right side controls */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Search */}
-          <div className="relative hidden md:block">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25" />
-            <input
-              type="text"
-              placeholder="Search funds..."
-              className="w-40 pl-8 pr-3 py-1.5 rounded-lg bg-white/5 border border-white/5 text-white text-xs placeholder:text-white/25 focus:outline-none focus:border-cyan-500/30 focus:bg-white/8 transition-all"
-            />
-          </div>
+						<button
+							type="button"
+							onClick={handleWalletClick}
+							className="inline-flex items-center gap-2 rounded-lg border border-mtf-border px-4 py-2.5 text-sm font-medium text-mtf-text hover:bg-mtf-bg-muted"
+						>
+							{connected && publicKey ? (
+								<>
+									<span className="h-2 w-2 rounded-full bg-gain" />
+									<span className="hidden sm:inline">
+										{formatAddress(publicKey.toBase58(), 4, 4)}
+									</span>
+									<span className="sm:hidden">Wallet</span>
+								</>
+							) : (
+								<>
+									<Wallet className="h-4 w-4" />
+									Connect
+								</>
+							)}
+						</button>
 
-          {/* Network Switch */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] flex-shrink-0">
-            <span className={`text-xs transition-colors ${!isMainnet ? 'text-white' : 'text-white/30'}`}>Dev</span>
-            <Switch
-              checked={isMainnet}
-              onCheckedChange={(checked) => setNetwork(checked ? 'mainnet-beta' : 'devnet')}
-            />
-            <span className={`text-xs transition-colors ${isMainnet ? 'text-white' : 'text-white/30'}`}>Main</span>
-          </div>
+						<ThemeToggle className="hidden rounded-lg border border-mtf-border p-2.5 text-mtf-text-muted transition-colors hover:bg-mtf-bg-muted hover:text-mtf-text sm:inline-flex" />
 
-          {/* Create Fund */}
-          <button
-            onClick={() => onTabChange('list-new-etf')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-xs font-bold flex-shrink-0"
-            style={{ transition: 'transform 100ms cubic-bezier(0.16,1,0.3,1), background-color 150ms' }}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:block">Create Fund</span>
-          </button>
+						<XLink className="hidden rounded-lg border border-mtf-border p-2.5 text-mtf-text-muted transition-colors hover:bg-mtf-bg-muted hover:text-mtf-text sm:inline-flex" />
 
-          {/* Wallet */}
-          <button
-            onClick={handleWalletClick}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex-shrink-0 ${
-              connected
-                ? 'bg-white/[0.06] border border-white/[0.08] hover:bg-white/10 text-white'
-                : 'bg-white/[0.04] border border-white/[0.06] hover:bg-white/8 text-white/50 hover:text-white'
-            }`}
-          >
-            {connected && <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />}
-            {!connected && <Wallet className="w-3.5 h-3.5 flex-shrink-0" />}
-            <span>{connected && publicKey ? shortenAddress(publicKey.toBase58()) : 'Connect'}</span>
-          </button>
+						<button
+							type="button"
+							onClick={() => navigate('settings')}
+							className={`hidden rounded-lg p-2.5 sm:inline-flex ${navLinkClass('settings')}`}
+							aria-label="Settings"
+						>
+							<Settings className="h-4 w-4" />
+						</button>
 
-          {/* Settings */}
-          <button
-            onClick={() => onTabChange('settings')}
-            className={`p-1.5 rounded-lg transition-all flex-shrink-0 ${
-              activeTab === 'settings'
-                ? 'bg-white/10 text-white'
-                : 'text-white/35 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
+						<button
+							type="button"
+							className="inline-flex rounded-lg border border-mtf-border p-2.5 text-mtf-text lg:hidden"
+							onClick={() => setMobileOpen((open) => !open)}
+							aria-expanded={mobileOpen}
+							aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+						>
+							{mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+						</button>
+					</div>
+				</div>
 
-      {showWalletModal && connected && (
-        <WalletModal isOpen={showWalletModal} onClose={() => setShowWalletModal(false)} />
-      )}
-    </>
-  );
+				{mobileOpen && (
+					<div className="border-t border-mtf-border bg-mtf-bg px-5 py-4 sm:px-8 lg:hidden">
+						<nav className="flex flex-col gap-2" aria-label="Mobile">
+							{NAV_ITEMS.map((item) => {
+								const Icon = item.icon
+								return (
+									<button
+										key={item.id}
+										type="button"
+										onClick={() => navigate(item.id)}
+										className={navLinkClass(item.id)}
+									>
+										<Icon className="h-4 w-4 shrink-0" />
+										{item.label}
+									</button>
+								)
+							})}
+							<button
+								type="button"
+								onClick={() => navigate('list-new-etf')}
+								className={navLinkClass('list-new-etf')}
+							>
+								<Plus className="h-4 w-4 shrink-0" />
+								Create fund
+							</button>
+							<button
+								type="button"
+								onClick={() => navigate('settings')}
+								className={navLinkClass('settings')}
+							>
+								<Settings className="h-4 w-4 shrink-0" />
+								Settings
+							</button>
+						</nav>
+						<div className="mt-4 flex items-center justify-end gap-4 border-t border-mtf-border pt-4">
+							<ThemeToggle />
+						</div>
+					</div>
+				)}
+			</header>
+		</>
+	)
 }

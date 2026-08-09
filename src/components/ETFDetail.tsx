@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, ExternalLink, TrendingUp, TrendingDown, Wallet, User, Copy, Check, RefreshCw, Trash2, Loader2, Twitter, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ExternalLink, TrendingUp, TrendingDown, Wallet, User, Copy, Check, RefreshCw, Trash2, Loader2, Twitter } from 'lucide-react';
 import { motion } from 'motion/react';
 import { TweetEmbed } from './ui/TweetEmbed';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { apiGet, apiDelete } from '../lib/api';
-import { getTokenLogo } from '../lib/tokenLogos';
-import type { ETF } from '../types';
-import { useToastContext } from '../contexts/ToastContext';
-import { useNetwork } from '../contexts/NetworkContext';
-import { useEtfTransaction } from '../hooks/useEtfTransaction';
-import { assetToTokenInfo, heliusGetAssetBatch, normalizeTokenSupply } from '../lib/helius';
+import { getTokenLogo, tickerAvatarColor } from '../lib/tokenLogos'
+import { FundAvatar } from './ui/FundAvatar'
+import type { ETF } from '../types'
+import { useToastContext } from '../contexts/ToastContext'
+import { useNetwork } from '../contexts/NetworkContext'
+import { useEtfTransaction } from '../hooks/useEtfTransaction'
+import { assetToTokenInfo, heliusGetAssetBatch, normalizeTokenSupply } from '../lib/helius'
+import { explorerAccountUrl } from '../lib/explorer'
+
+const CARD_CLASS = 'mtf-card shadow-sm'
 
 interface TokenWithLiveData {
   address: string;
@@ -74,37 +78,40 @@ function TokenImage({
       <img
         src={src}
         alt={name || symbol || 'Token'}
-        className={`${sizeClasses[size]} rounded-full bg-white/10 object-cover`}
+        className={`${sizeClasses[size]} rounded-full bg-mtf-bg-muted object-cover`}
         onError={() => setImgError(true)}
       />
     );
   }
 
   return (
-    <div className={`${sizeClasses[size]} rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 flex items-center justify-center`}>
-      <span className={`${textSizes[size]} font-semibold text-white`}>
+    <div
+      className={`${sizeClasses[size]} rounded-full flex items-center justify-center`}
+      style={{ backgroundColor: tickerAvatarColor(symbol || name || '?') }}
+    >
+      <span className={`${textSizes[size]} font-semibold text-[#141517]`}>
         {symbol?.[0] || '?'}
       </span>
     </div>
-  );
+  )
 }
 
 // Skeleton components
 function SkeletonHeader() {
   return (
-    <div className="animate-pulse bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+    <div className={`animate-pulse ${CARD_CLASS} p-6`}>
       <div className="flex items-start justify-between mb-6">
         <div className="space-y-3">
-          <div className="h-8 w-48 bg-white/10 rounded"></div>
-          <div className="h-4 w-64 bg-white/10 rounded"></div>
+          <div className="h-8 w-48 bg-mtf-bg-muted rounded"></div>
+          <div className="h-4 w-64 bg-mtf-bg-muted rounded"></div>
         </div>
-        <div className="h-6 w-16 bg-white/10 rounded-full"></div>
+        <div className="h-6 w-16 bg-mtf-bg-muted rounded-full"></div>
       </div>
       <div className="grid grid-cols-4 gap-4">
-        <div className="h-20 bg-white/5 rounded-lg"></div>
-        <div className="h-20 bg-white/5 rounded-lg"></div>
-        <div className="h-20 bg-white/5 rounded-lg"></div>
-        <div className="h-20 bg-white/5 rounded-lg"></div>
+        <div className="h-20 bg-mtf-bg-muted rounded-lg"></div>
+        <div className="h-20 bg-mtf-bg-muted rounded-lg"></div>
+        <div className="h-20 bg-mtf-bg-muted rounded-lg"></div>
+        <div className="h-20 bg-mtf-bg-muted rounded-lg"></div>
       </div>
     </div>
   );
@@ -112,11 +119,11 @@ function SkeletonHeader() {
 
 function SkeletonTokenList() {
   return (
-    <div className="animate-pulse bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-      <div className="h-6 w-40 bg-white/10 rounded mb-4"></div>
+    <div className={`animate-pulse ${CARD_CLASS} p-6`}>
+      <div className="h-6 w-40 bg-mtf-bg-muted rounded mb-4"></div>
       <div className="space-y-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="h-24 bg-white/5 rounded-lg"></div>
+          <div key={i} className="h-24 bg-mtf-bg-muted rounded-lg"></div>
         ))}
       </div>
     </div>
@@ -291,13 +298,12 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
     setSuccess('');
     resetTx();
 
-    const toastNetwork = network === 'mainnet-beta' ? 'mainnet' : 'devnet';
     const toastId = addToast({
       type: 'etf_buy',
       status: 'pending',
       message: `Preparing ${investAmount} SOL purchase of ${etf.name}...`,
-      network: toastNetwork,
-    });
+      network,
+    })
 
     try {
       const unsignedTxs = await preparePurchase({
@@ -426,7 +432,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
   if (loading) {
     return (
       <div className="p-6">
-        <button className="flex items-center gap-2 text-white/60 mb-6">
+        <button className="flex items-center gap-2 text-mtf-text-muted mb-6">
           <ArrowLeft className="w-4 h-4" />
           Back to Listings
         </button>
@@ -435,7 +441,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
             <SkeletonHeader />
             <SkeletonTokenList />
           </div>
-          <div className="animate-pulse bg-[#0d0d14] rounded-2xl border border-white/5 p-6 h-64"></div>
+          <div className={`animate-pulse ${CARD_CLASS} p-6 h-64`}></div>
         </div>
       </div>
     );
@@ -444,11 +450,11 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
   if (!etf) {
     return (
       <div className="p-6">
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-12 text-center">
+        <div className="mtf-card p-12 text-center">
           <h1 className="text-2xl mb-4">Fund Not Found</h1>
           <button
             onClick={() => onNavigate('listings')}
-            className="px-6 py-3 rounded-lg bg-cyan-500 text-black font-semibold hover:bg-cyan-400 transition-all"
+            className="px-6 py-3 mtf-btn-primary font-semibold transition-all"
           >
             Back to Listings
           </button>
@@ -462,7 +468,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
       {/* Header */}
       <motion.button
         onClick={() => onNavigate('listings')}
-        className="flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors"
+        className="flex items-center gap-2 text-mtf-text-muted hover:text-mtf-text mb-6 transition-colors"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
@@ -476,53 +482,64 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
         <div className="lg:col-span-2 space-y-6">
           {/* ETF Header */}
           <motion.div
-            className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6"
+            className="mtf-card p-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
             <div className="flex items-start justify-between mb-6">
-              <div>
-                <h1 className="text-2xl font-semibold mb-2">{etf.name}</h1>
-                <div className="flex items-center gap-4 text-sm text-white/60 flex-wrap">
+              <div className="flex items-start gap-4">
+                <FundAvatar
+                  size={48}
+                  name={etf.name}
+                  tokens={tokensWithLiveData.map((t) => ({
+                    address: t.address,
+                    symbol: t.symbol,
+                    image: t.image,
+                  }))}
+                />
+                <div>
+                <h1 className="text-2xl font-semibold mb-2 text-mtf-text">{etf.name}</h1>
+                <div className="flex items-center gap-4 text-sm text-mtf-text-muted flex-wrap">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
                     <span>Created by</span>
                     <button
                       onClick={() => copyToClipboard(etf.creator, 'creator')}
-                      className="flex items-center gap-1 text-white bg-white/5 px-2 py-0.5 rounded hover:bg-white/10 transition-colors"
+                      className="flex items-center gap-1 text-mtf-text bg-mtf-bg-muted px-2 py-0.5 rounded hover:bg-mtf-bg-muted transition-colors"
                     >
                       {shortenAddress(etf.creator, 6)}
-                      {copied === 'creator' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'creator' ? <Check className="w-3 h-3 text-gain" /> : <Copy className="w-3 h-3" />}
                     </button>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>Contract:</span>
+                    <span>Mint:</span>
                     <button
                       onClick={() => copyToClipboard(etf.contract_address, 'contract')}
-                      className="flex items-center gap-1 text-white bg-white/5 px-2 py-0.5 rounded hover:bg-white/10 transition-colors"
+                      className="flex items-center gap-1 text-mtf-text bg-mtf-bg-muted px-2 py-0.5 rounded hover:bg-mtf-bg-muted transition-colors"
                     >
                       {shortenAddress(etf.contract_address, 8)}
-                      {copied === 'contract' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'contract' ? <Check className="w-3 h-3 text-gain" /> : <Copy className="w-3 h-3" />}
                     </button>
                     <a
-                      href={`https://solscan.io/account/${etf.contract_address}${network === 'devnet' ? '?cluster=devnet' : ''}`}
+                      href={explorerAccountUrl(etf.contract_address, network)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white/40 hover:text-white/60 transition-colors"
+                      className="text-mtf-text-muted hover:text-mtf-text transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   </div>
                 </div>
+                </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-medium flex items-center gap-1">
+                <span className="px-3 py-1 rounded-full bg-gain/20 text-gain text-xs font-medium flex items-center gap-1">
                   <RefreshCw className="w-3 h-3 animate-spin" style={{ animationDuration: '3s' }} />
                   LIVE
                 </span>
                 {lastUpdated && (
-                  <span className="text-xs text-white/40">
+                  <span className="text-xs text-mtf-text-muted">
                     {lastUpdated.toLocaleTimeString()}
                   </span>
                 )}
@@ -531,24 +548,24 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-4 gap-4">
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Listed MC</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Listed MC</p>
                 <p className="text-lg font-semibold">{formatMarketCap(listedTotalMC)}</p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-emerald-500/30 p-4">
-                <p className="text-xs text-white/40 mb-1">Current MC</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-gain/30 p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Current MC</p>
                 <p className="text-lg font-semibold">{formatMarketCap(currentTotalMC)}</p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">24h Performance</p>
-                <p className={`text-lg font-semibold flex items-center gap-1 ${return24h >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">24h Performance</p>
+                <p className={`text-lg font-semibold flex items-center gap-1 ${return24h >= 0 ? 'text-gain' : 'text-loss'}`}>
                   {return24h >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                   {return24h >= 0 ? '+' : ''}{return24h.toFixed(2)}%
                 </p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Since Listing</p>
-                <p className={`text-lg font-semibold flex items-center gap-1 ${returnSinceListing >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Since Listing</p>
+                <p className={`text-lg font-semibold flex items-center gap-1 ${returnSinceListing >= 0 ? 'text-gain' : 'text-loss'}`}>
                   {returnSinceListing >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                   {returnSinceListing >= 0 ? '+' : ''}{returnSinceListing.toFixed(2)}%
                 </p>
@@ -557,11 +574,11 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
 
             {/* Creator actions */}
             {isCreator && (
-              <div className="mt-4 pt-4 border-t border-white/5">
+              <div className="mt-4 pt-4 border-t border-mtf-border">
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-red-400 border border-red-500/30 hover:bg-red-500/10 transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-loss border border-loss/30 hover:bg-loss/10 transition-all disabled:opacity-50"
                 >
                   <Trash2 className="w-4 h-4" />
                   {deleting ? 'Deleting...' : 'Delete Fund'}
@@ -572,7 +589,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
 
           {/* Token Composition */}
           <motion.div
-            className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6"
+            className="mtf-card p-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
@@ -587,7 +604,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                 return (
                   <motion.div
                     key={idx}
-                    className="bg-black/20 rounded-lg border border-white/5 p-4 hover:border-white/10 transition-all"
+                    className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4 hover:border-mtf-border transition-all"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: idx * 0.05 }}
@@ -602,24 +619,24 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                         />
                         <div>
                           <p className="font-medium text-sm">{token.name || token.symbol}</p>
-                          <p className="text-xs text-white/40">{token.symbol}</p>
+                          <p className="text-xs text-mtf-text-muted">{token.symbol}</p>
                         </div>
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-semibold">{token.weight.toFixed(1)}%</p>
-                        <p className="text-xs text-white/40">{formatMarketCap(token.current_market_cap)}</p>
+                        <p className="text-xs text-mtf-text-muted">{formatMarketCap(token.current_market_cap)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-6 text-xs">
                       <div>
-                        <span className="text-white/40">24h: </span>
-                        <span className={token.price_change_24h >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                        <span className="text-mtf-text-muted">24h: </span>
+                        <span className={token.price_change_24h >= 0 ? 'text-gain' : 'text-loss'}>
                           {token.price_change_24h >= 0 ? '+' : ''}{token.price_change_24h.toFixed(1)}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-white/40">Listing: </span>
-                        <span className={tokenReturnSinceListing >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                        <span className="text-mtf-text-muted">Listing: </span>
+                        <span className={tokenReturnSinceListing >= 0 ? 'text-gain' : 'text-loss'}>
                           {tokenReturnSinceListing >= 0 ? '+' : ''}{tokenReturnSinceListing.toFixed(1)}%
                         </span>
                       </div>
@@ -627,13 +644,13 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                   </motion.div>
                 );
               }) : etf.tokens.map((_, idx) => (
-                <div key={idx} className="animate-pulse bg-black/20 rounded-lg border border-white/5 p-4 h-24"></div>
+                <div key={idx} className="animate-pulse bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4 h-24"></div>
               ))}
             </div>
 
             {/* Tweet Embed */}
             {etf.tweet_url && (
-              <div className="mt-6 pt-6 border-t border-white/5">
+              <div className="mt-6 pt-6 border-t border-mtf-border">
                 <h3 className="text-sm font-medium mb-4 flex items-center gap-2">
                   <Twitter className="w-4 h-4" />
                   Creator's Tweet
@@ -645,27 +662,27 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
 
           {/* About */}
           <motion.div
-            className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6"
+            className="mtf-card p-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
           >
             <h2 className="text-lg font-medium mb-4">About This Fund</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Tokens</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Tokens</p>
                 <p className="text-sm font-medium">{etf.tokens.length}</p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Listed On</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Listed On</p>
                 <p className="text-sm font-medium">{new Date(etf.created_at).toLocaleDateString()}</p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Network</p>
-                <p className="text-sm font-medium">Solana {network === 'devnet' ? 'Devnet' : 'Mainnet'}</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Network</p>
+                <p className="text-sm font-medium">Solana Mainnet</p>
               </div>
-              <div className="bg-black/20 rounded-lg border border-white/5 p-4">
-                <p className="text-xs text-white/40 mb-1">Fee Structure</p>
+              <div className="bg-mtf-bg-subtle rounded-lg border border-mtf-border p-4">
+                <p className="text-xs text-mtf-text-muted mb-1">Fee Structure</p>
                 <p className="text-sm font-medium">1% (0.5% + 0.5%)</p>
               </div>
             </div>
@@ -675,7 +692,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
         {/* Invest Sidebar */}
         <div className="lg:col-span-1">
           <motion.div
-            className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6 sticky top-6"
+            className="mtf-card p-6 sticky top-6"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4 }}
@@ -687,12 +704,12 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
 
             {!connected ? (
               <div className="text-center py-8">
-                <p className="text-white/60 mb-4 text-sm">Connect your wallet to invest</p>
+                <p className="text-mtf-text-muted mb-4 text-sm">Connect your wallet to invest</p>
               </div>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs text-white/60 mb-2">Amount (SOL)</label>
+                  <label className="block text-xs text-mtf-text-muted mb-2">Amount (SOL)</label>
                   <input
                     type="number"
                     value={investAmount}
@@ -700,7 +717,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                     step="0.01"
                     min="0"
                     placeholder="0.00"
-                    className="w-full px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white focus:outline-none focus:border-white/10 transition-all"
+                    className="w-full px-4 py-2.5 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-mtf-text focus:outline-none focus:border-mtf-border transition-all"
                   />
                 </div>
 
@@ -709,43 +726,34 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                     <button
                       key={amount}
                       onClick={() => setInvestAmount(amount)}
-                      className="py-2 rounded-lg bg-black/20 border border-white/5 text-xs hover:bg-white/5 hover:border-white/10 transition-all"
+                      className="py-2 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-xs hover:bg-mtf-bg-muted hover:border-mtf-border transition-all"
                     >
                       {amount} SOL
                     </button>
                   ))}
                 </div>
 
-                {network === 'devnet' && (
-                  <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3 flex gap-2">
-                    <AlertCircle className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-orange-200">
-                      <strong>Devnet Mode:</strong> Tokens will be substituted with devnet USDC for testing.
-                    </p>
-                  </div>
-                )}
-
                 {(error || txError) && (
-                  <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-200 text-sm">
+                  <div className="p-3 rounded-lg bg-loss/10 border border-loss/30 text-loss text-sm">
                     {error || txError}
                   </div>
                 )}
 
                 {success && (
-                  <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm">
+                  <div className="p-3 rounded-lg bg-gain/10 border border-gain/30 text-gain text-sm">
                     {success}
                   </div>
                 )}
 
                 {txLoading && currentStep && (
-                  <div className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-200 text-sm">
+                  <div className="p-3 rounded-lg bg-mtf-bg-muted border border-mtf-border text-mtf-text text-sm">
                     <div className="flex items-center gap-2 mb-2">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>{currentStep}</span>
                     </div>
-                    <div className="w-full bg-white/10 rounded-full h-1.5">
+                    <div className="w-full bg-mtf-bg-muted rounded-full h-1.5">
                       <div
-                        className="bg-cyan-500 h-1.5 rounded-full transition-all duration-300"
+                        className="bg-mtf-accent h-1.5 rounded-full transition-all duration-300"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -757,8 +765,8 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                   disabled={txLoading || !investAmount || parseFloat(investAmount) <= 0}
                   className={`w-full py-3 rounded-lg font-medium transition-all ${
                     txLoading || !investAmount || parseFloat(investAmount) <= 0
-                      ? 'bg-white/10 text-white/40 cursor-not-allowed'
-                      : 'bg-cyan-500 text-black hover:bg-cyan-400 font-semibold'
+                      ? 'bg-mtf-bg-muted text-mtf-text-muted cursor-not-allowed'
+                      : 'mtf-btn-primary font-semibold'
                   }`}
                 >
                   {txLoading ? (
@@ -769,7 +777,7 @@ export function ETFDetail({ etfId, onNavigate }: ETFDetailProps) {
                   ) : 'Invest Now'}
                 </button>
 
-                <p className="text-xs text-white/40 text-center">
+                <p className="text-xs text-mtf-text-muted text-center">
                   1% fee (0.5% creator + 0.5% platform) • Tokens go directly to your wallet
                 </p>
               </div>

@@ -12,8 +12,9 @@ import {
 } from '@tanstack/react-table';
 import { ArrowUpDown, Wallet, ExternalLink } from 'lucide-react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { useWalletModal } from '@solana/wallet-adapter-react-ui';
+import { useWalletModalUI } from '../contexts/WalletModalContext';
 import { useNetwork } from '../contexts/NetworkContext';
+import { explorerTxUrl, type SolanaCluster } from '../lib/explorer';
 import { apiGet } from '../lib/api';
 
 interface Transaction {
@@ -42,16 +43,10 @@ type RewardTransaction = {
   amountValue: number;
 };
 
-// Get explorer URL based on network
-const getExplorerUrl = (signature: string, network: string) => {
-  const cluster = network === 'mainnet-beta' ? '' : '?cluster=devnet';
-  return `https://solscan.io/tx/${signature}${cluster}`;
-};
-
 export function Rewards() {
   const { network } = useNetwork();
   const { publicKey, connected } = useWallet();
-  const { setVisible } = useWalletModal();
+  const { openConnect } = useWalletModalUI();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalFees, setTotalFees] = useState(0);
@@ -113,7 +108,7 @@ export function Rewards() {
       header: ({ column }) => {
         return (
           <button
-            className="flex items-center gap-2 hover:text-white/80 transition-colors"
+            className="flex items-center gap-2 hover:text-mtf-text transition-colors"
             onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           >
             Fund Name
@@ -131,15 +126,15 @@ export function Rewards() {
         const txidFull = row.original.txidFull;
 
         if (!txidFull) {
-          return <span className="text-white/40">-</span>;
+          return <span className="text-mtf-text-muted">-</span>;
         }
 
         return (
           <a
-            href={getExplorerUrl(txidFull, network)}
+            href={explorerTxUrl(txidFull, network as SolanaCluster)}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-sm text-white/60 hover:text-emerald-400 transition-colors flex items-center gap-1"
+            className="font-mono text-sm text-mtf-text-muted hover:text-mtf-accent transition-colors flex items-center gap-1"
           >
             {txid}
             <ExternalLink className="w-3 h-3" />
@@ -152,7 +147,7 @@ export function Rewards() {
       header: ({ column }) => {
         return (
           <button
-            className="flex items-center gap-2 hover:text-white/80 transition-colors"
+            className="flex items-center gap-2 hover:text-mtf-text transition-colors"
             onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           >
             Amount
@@ -161,7 +156,7 @@ export function Rewards() {
         );
       },
       cell: ({ row }) => (
-        <div className="text-emerald-400 font-medium">{row.original.amount}</div>
+        <div className="text-gain font-medium">{row.original.amount}</div>
       ),
     },
   ];
@@ -182,7 +177,7 @@ export function Rewards() {
 
   // Skeleton component
   const Skeleton = ({ className }: { className?: string }) => (
-    <div className={`bg-white/5 animate-pulse rounded ${className}`} />
+    <div className={`bg-mtf-bg-muted animate-pulse rounded ${className}`} />
   );
 
   if (!connected) {
@@ -190,20 +185,19 @@ export function Rewards() {
       <div className="p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-semibold mb-1">Rewards</h1>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-mtf-text-muted">
             Track your earnings from fund creation and trading fees
           </p>
         </div>
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/[0.06] p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
-            <Wallet className="w-6 h-6 text-white/25" />
+        <div className="mtf-card p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-mtf-bg-muted border border-mtf-border flex items-center justify-center mx-auto mb-5">
+            <Wallet className="w-6 h-6 text-mtf-text-subtle" />
           </div>
-          <p className="text-white/70 text-lg font-bold mb-1">Connect wallet</p>
-          <p className="text-xs text-white/30 mb-6">Claim creation fees and track payouts</p>
+          <p className="text-mtf-text text-lg font-bold mb-1">Connect wallet</p>
+          <p className="text-xs text-mtf-text-subtle mb-6">Claim creation fees and track payouts</p>
           <button
-            onClick={() => setVisible(true)}
-            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-sm font-bold"
-            style={{ transition: 'transform 100ms, background-color 150ms', boxShadow: '0 0 24px rgba(34,211,238,0.2)' }}
+            onClick={openConnect}
+            className="mtf-btn-primary px-5 py-2.5 text-sm"
           >
             Connect Wallet
           </button>
@@ -216,60 +210,60 @@ export function Rewards() {
     <div className="p-6">
       {/* Header */}
       <div className="mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-1">Tokenized Fund</p>
-        <h1 className="text-3xl font-black tracking-tight">Rewards</h1>
+        <p className="mtf-subtitle mb-1">Solana</p>
+        <h1 className="text-3xl font-black tracking-tight text-mtf-text">Rewards</h1>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-red-500/20 bg-red-500/10 p-4">
-          <p className="text-red-300 text-sm">{error}</p>
+        <div className="mb-6 rounded-2xl border border-loss/20 bg-loss/10 p-4">
+          <p className="text-loss text-sm">{error}</p>
         </div>
       )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-          <p className="text-sm text-white/40 mb-2">Total Earnings</p>
+        <div className="mtf-card p-6">
+          <p className="text-sm text-mtf-text-muted mb-2">Total Earnings</p>
           {loading ? (
             <Skeleton className="h-8 w-24" />
           ) : (
-            <p className="text-2xl font-semibold text-emerald-400">
+            <p className="text-2xl font-semibold text-gain">
               {totalFees.toFixed(4)} SOL
             </p>
           )}
         </div>
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-          <p className="text-sm text-white/40 mb-2">Unclaimed</p>
+        <div className="mtf-card p-6">
+          <p className="text-sm text-mtf-text-muted mb-2">Unclaimed</p>
           {loading ? (
             <Skeleton className="h-8 w-24" />
           ) : (
-            <p className="text-2xl font-semibold">
+            <p className="text-2xl font-semibold text-mtf-text">
               {unclaimedFees.toFixed(4)} SOL
             </p>
           )}
         </div>
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-          <p className="text-sm text-white/40 mb-2">Total Investors</p>
+        <div className="mtf-card p-6">
+          <p className="text-sm text-mtf-text-muted mb-2">Total Investors</p>
           {loading ? (
             <Skeleton className="h-8 w-16" />
           ) : (
-            <p className="text-2xl font-semibold">{totalInvestors}</p>
+            <p className="text-2xl font-semibold text-mtf-text">{totalInvestors}</p>
           )}
         </div>
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-          <p className="text-sm text-white/40 mb-2">Transactions</p>
+        <div className="mtf-card p-6">
+          <p className="text-sm text-mtf-text-muted mb-2">Transactions</p>
           {loading ? (
             <Skeleton className="h-8 w-16" />
           ) : (
-            <p className="text-2xl font-semibold">{transactions.length}</p>
+            <p className="text-2xl font-semibold text-mtf-text">{transactions.length}</p>
           )}
         </div>
       </div>
 
       {/* Data Table */}
-      <div className="bg-[#0d0d14] rounded-2xl border border-white/5 overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/5">
-          <h2 className="text-base font-bold">Fee Transactions</h2>
+      <div className="mtf-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-mtf-border">
+          <h2 className="text-base font-bold text-mtf-text">Fee Transactions</h2>
         </div>
 
         {loading ? (
@@ -283,12 +277,12 @@ export function Rewards() {
             <table className="w-full">
               <thead>
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id} className="border-b border-white/5">
+                  <tr key={headerGroup.id} className="border-b border-mtf-border">
                     {headerGroup.headers.map((header) => {
                       return (
                         <th
                           key={header.id}
-                          className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider"
+                          className="mtf-table-head px-6 py-3 text-left"
                         >
                           {header.isPlaceholder
                             ? null
@@ -304,7 +298,7 @@ export function Rewards() {
                   table.getRowModel().rows.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                      className="border-b border-mtf-border hover:bg-mtf-bg-muted transition-colors"
                     >
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className="px-6 py-4 text-sm">
@@ -315,7 +309,7 @@ export function Rewards() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={columns.length} className="h-24 text-center text-white/40">
+                    <td colSpan={columns.length} className="h-24 text-center text-mtf-text-muted">
                       No fee transactions yet. Create a fund and earn 0.5% on every purchase!
                     </td>
                   </tr>

@@ -1,15 +1,15 @@
-# MemeETF
+# Dexora
 
-Create and share curated meme token baskets on Solana.
+Create and invest in weighted funds of tokenized stocks and stock-quoted tokens on Solana.
 
-## What is MemeETF?
+## What is Dexora?
 
-MemeETF lets you bundle your favorite meme tokens into a single ETF that others can invest in with one click. No more overwhelming research for newcomers - just pick an ETF from someone who's done the work.
+Dexora lets you bundle tokenized equities and stock-paired coins into a single fund that others can invest in with one click.
 
-- **Create ETFs**: Bundle up to 10 meme tokens with custom weights
-- **Share & Earn**: Get 0.5% fee on every buy/sell of your ETF
-- **Invest Easily**: One-click investment into curated token baskets
-- **Leaderboard**: See which ETF creators are winning
+- **Create funds**: Bundle up to 10 tokens with custom weights
+- **Share & Earn**: Get 0.5% fee on every buy/sell of your fund
+- **Invest Easily**: One-click investment into curated baskets
+- **Leaderboard**: See which fund creators are winning
 
 ## Tech Stack
 

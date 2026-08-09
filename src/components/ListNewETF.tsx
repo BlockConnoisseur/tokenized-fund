@@ -180,8 +180,8 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
         type: 'etf_create',
         status: 'pending',
         message: `Preparing Fund "${etfName}"...`,
-        network: network === 'mainnet-beta' ? 'mainnet' : 'devnet',
-      });
+        network,
+      })
 
       // Step 1: Prepare transaction
       setCurrentStep('Preparing transaction...');
@@ -268,19 +268,20 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
     <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold mb-1">Create New Tokenized Fund</h1>
-        <p className="text-white/50 text-sm">Create a custom Tokenized Fund on Solana</p>
+        <p className="mtf-subtitle mb-1">Solana</p>
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-mtf-text mb-1">Create New Fund</h1>
+        <p className="text-mtf-text-muted text-sm">Create a custom Dexora fund on Solana</p>
       </div>
 
       {!connected && (
         <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4 mb-6">
-          <p className="text-orange-200 text-sm">Please connect your wallet to create a Tokenized Fund</p>
+          <p className="text-orange-200 text-sm">Please connect your wallet to create a fund</p>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6">
-          <p className="text-red-200 text-sm">{error}</p>
+        <div className="bg-loss/10 border border-loss/20 rounded-xl p-4 mb-6">
+          <p className="text-loss text-sm">{error}</p>
         </div>
       )}
 
@@ -288,21 +289,21 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
         {/* Left Column */}
         <div className="flex flex-col space-y-6">
           {/* Fund Name */}
-          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-            <label className="block text-sm text-white/60 mb-3">Fund Name</label>
+          <div className="mtf-card p-6">
+            <label className="block text-sm text-mtf-text-muted mb-3">Fund Name</label>
             <input
               type="text"
               value={etfName}
               onChange={(e) => setEtfName(e.target.value)}
-              placeholder="My Custom Tokenized Fund"
-              className="w-full px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white placeholder:text-white/30 focus:outline-none focus:border-white/10 transition-all"
+              placeholder="My Custom Fund"
+              className="w-full px-4 py-2.5 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-mtf-text placeholder:text-mtf-text-subtle focus:outline-none focus:border-mtf-border transition-all"
             />
           </div>
 
           {/* Twitter Link */}
-          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6 flex-1 flex flex-col justify-between">
+          <div className="mtf-card p-6 flex-1 flex flex-col justify-between">
             <div>
-              <label className="block text-sm text-white/60 mb-2 flex items-center gap-2">
+              <label className="block text-sm text-mtf-text-muted mb-2 flex items-center gap-2">
                 <Twitter className="w-4 h-4" />
                 Tweet Link (optional)
               </label>
@@ -311,23 +312,23 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                 value={tweetLink}
                 onChange={(e) => setTweetLink(e.target.value)}
                 placeholder="https://x.com/yourhandle/status/..."
-                className="w-full px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white placeholder:text-white/30 focus:outline-none focus:border-white/10 transition-all"
+                className="w-full px-4 py-2.5 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-mtf-text placeholder:text-mtf-text-subtle focus:outline-none focus:border-mtf-border transition-all"
               />
             </div>
-            <p className="text-xs text-white/40 mt-2">Share a tweet showing your conviction for this fund</p>
+            <p className="text-xs text-mtf-text-muted mt-2">Share a tweet showing your conviction for this fund</p>
           </div>
         </div>
 
         {/* Right Column - Token Allocations */}
         <div className="space-y-6">
-          <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+          <div className="mtf-card p-6">
             <div className="flex items-center justify-between mb-4">
-              <label className="block text-sm text-white/60">Token Allocations</label>
-              <div className={`text-sm ${Math.abs(parseFloat(total) - 100) < 0.01 ? 'text-emerald-400' : 'text-orange-400'}`}>
+              <label className="block text-sm text-mtf-text-muted">Token Allocations</label>
+              <div className={`text-sm ${Math.abs(parseFloat(total) - 100) < 0.01 ? 'text-gain' : 'text-orange-400'}`}>
                 Total: {total}%
               </div>
             </div>
-            <p className="text-xs text-white/40 mb-6">Add tokens and their percentage allocations (must total 100%)</p>
+            <p className="text-xs text-mtf-text-muted mb-6">Add tokens and their percentage allocations (must total 100%)</p>
 
             <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
               {tokenAllocations.map((token) => (
@@ -338,7 +339,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                       value={token.address}
                       onChange={(e) => updateTokenAddress(token.id, e.target.value)}
                       placeholder="Token contract address..."
-                      className="flex-1 px-4 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white placeholder:text-white/30 focus:outline-none focus:border-white/10 transition-all text-sm"
+                      className="flex-1 px-4 py-2.5 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-mtf-text placeholder:text-mtf-text-subtle focus:outline-none focus:border-mtf-border transition-all text-sm"
                     />
                     <div className="flex items-center gap-2">
                       <input
@@ -348,13 +349,13 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                         step="0.01"
                         min="0"
                         max="100"
-                        className="w-20 px-3 py-2.5 rounded-lg bg-black/20 border border-white/5 text-white focus:outline-none focus:border-white/10 transition-all text-center text-sm"
+                        className="w-20 px-3 py-2.5 rounded-lg bg-mtf-bg-subtle border border-mtf-border text-mtf-text focus:outline-none focus:border-mtf-border transition-all text-center text-sm"
                       />
-                      <span className="text-white/40 text-sm">%</span>
+                      <span className="text-mtf-text-muted text-sm">%</span>
                     </div>
                     <button
                       onClick={() => removeToken(token.id)}
-                      className="px-3 py-2.5 rounded-lg border border-white/5 text-white/60 hover:text-white hover:bg-white/5 hover:border-white/10 transition-all text-sm disabled:opacity-30"
+                      className="px-3 py-2.5 rounded-lg border border-mtf-border text-mtf-text-muted hover:text-mtf-text hover:bg-mtf-bg-muted hover:border-mtf-border transition-all text-sm disabled:opacity-30"
                       disabled={tokenAllocations.length === 1}
                     >
                       <X className="w-4 h-4" />
@@ -362,7 +363,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                   </div>
                   {/* Token Info */}
                   {token.loading && (
-                    <div className="flex items-center gap-2 text-white/40 text-xs mt-2 ml-1">
+                    <div className="flex items-center gap-2 text-mtf-text-muted text-xs mt-2 ml-1">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Fetching token info...</span>
                     </div>
@@ -370,10 +371,10 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
                   {token.name && !token.loading && (
                     <div className="flex items-center gap-2 mt-2 ml-1">
                       {token.image && <img src={token.image} alt={token.symbol} className="w-5 h-5 rounded-full" />}
-                      <span className="text-sm text-white/60">{token.name}</span>
-                      <span className="text-xs text-white/40">({token.symbol})</span>
+                      <span className="text-sm text-mtf-text-muted">{token.name}</span>
+                      <span className="text-xs text-mtf-text-muted">({token.symbol})</span>
                       {token.marketCap > 0 && (
-                        <span className="text-xs text-emerald-400 ml-auto">{formatMarketCap(token.marketCap)}</span>
+                        <span className="text-xs text-gain ml-auto">{formatMarketCap(token.marketCap)}</span>
                       )}
                     </div>
                   )}
@@ -383,7 +384,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
 
             <button
               onClick={addToken}
-              className="mt-4 w-full py-2.5 rounded-lg border border-white/5 text-white/60 hover:text-white hover:bg-white/5 hover:border-white/10 transition-all flex items-center justify-center gap-2 text-sm"
+              className="mt-4 w-full py-2.5 rounded-lg border border-mtf-border text-mtf-text-muted hover:text-mtf-text hover:bg-mtf-bg-muted hover:border-mtf-border transition-all flex items-center justify-center gap-2 text-sm"
             >
               <Plus className="w-4 h-4" />
               Add Token
@@ -394,22 +395,22 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
 
       {/* Summary Card */}
       <div className="mt-6 max-w-md mx-auto">
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
-          <h3 className="text-sm font-medium text-white/80 mb-4">Summary</h3>
+        <div className="bg-mtf-bg rounded-2xl border border-mtf-border p-6">
+          <h3 className="text-sm font-medium text-mtf-text mb-4">Summary</h3>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-white/40">Total Tokens</span>
-              <span className="text-sm text-white">{tokenAllocations.filter(t => t.address).length}</span>
+              <span className="text-sm text-mtf-text-muted">Total Tokens</span>
+              <span className="text-sm text-mtf-text">{tokenAllocations.filter(t => t.address).length}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-white/40">Allocation Status</span>
-              <span className={`text-sm ${Math.abs(parseFloat(total) - 100) < 0.01 ? 'text-emerald-400' : 'text-orange-400'}`}>
+              <span className="text-sm text-mtf-text-muted">Allocation Status</span>
+              <span className={`text-sm ${Math.abs(parseFloat(total) - 100) < 0.01 ? 'text-gain' : 'text-orange-400'}`}>
                 {total}% / 100%
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-white/40">Fund Status</span>
-              <span className={`text-sm ${isValid ? 'text-emerald-400' : 'text-white/40'}`}>
+              <span className="text-sm text-mtf-text-muted">Fund Status</span>
+              <span className={`text-sm ${isValid ? 'text-gain' : 'text-mtf-text-muted'}`}>
                 {isValid ? 'Ready to Deploy' : 'Incomplete'}
               </span>
             </div>
@@ -419,10 +420,10 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
 
       {/* Progress */}
       {deploying && currentStep && (
-        <div className="mt-6 max-w-md mx-auto bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4">
+        <div className="mt-6 max-w-md mx-auto bg-mtf-bg-muted border border-mtf-border rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-            <span className="text-cyan-200 text-sm">{currentStep}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-mtf-accent" />
+            <span className="text-mtf-accent text-sm">{currentStep}</span>
           </div>
         </div>
       )}
@@ -432,7 +433,7 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
         <button
           onClick={() => onNavigate('dashboard')}
           disabled={deploying}
-          className="flex-1 py-3 rounded-lg border border-white/5 text-white/60 hover:bg-white/5 hover:border-white/10 transition-all disabled:opacity-50"
+          className="flex-1 py-3 rounded-lg border border-mtf-border text-mtf-text-muted hover:bg-mtf-bg-muted hover:border-mtf-border transition-all disabled:opacity-50"
         >
           Cancel
         </button>
@@ -441,8 +442,8 @@ export function ListNewETF({ onNavigate }: ListNewETFProps) {
           disabled={!isValid || deploying}
           className={`flex-1 py-3 rounded-lg transition-all flex items-center justify-center gap-2 ${
             isValid && !deploying
-              ? 'bg-cyan-500 text-black hover:bg-cyan-400 font-semibold'
-              : 'bg-white/5 text-white/40 border border-white/5 cursor-not-allowed'
+              ? 'mtf-btn-primary font-semibold'
+              : 'bg-mtf-bg-muted text-mtf-text-muted border border-mtf-border cursor-not-allowed'
           }`}
         >
           {deploying ? (

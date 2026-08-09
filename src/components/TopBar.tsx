@@ -1,84 +1,50 @@
-import { Search, Wallet } from 'lucide-react';
-import { Switch } from './ui/switch';
-import { useNetwork } from '../contexts/NetworkContext';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { useWalletModal } from '@solana/wallet-adapter-react-ui';
-import { useState } from 'react';
-import { WalletModal } from './WalletModal';
+import { Search, Wallet } from 'lucide-react'
+import { useWallet } from '@solana/wallet-adapter-react'
+import { useWalletModalUI } from '../contexts/WalletModalContext'
 
 export function TopBar() {
-  const { network, setNetwork } = useNetwork();
-  const { connected, publicKey } = useWallet();
-  const { setVisible } = useWalletModal();
-  const [showWalletModal, setShowWalletModal] = useState(false);
+	const { connected, publicKey } = useWallet()
+	const { openConnect, openAccount } = useWalletModalUI()
 
-  const isMainnet = network === 'mainnet-beta';
+	const handleWalletClick = () => {
+		if (connected) {
+			openAccount()
+		} else {
+			openConnect()
+		}
+	}
 
-  const handleNetworkChange = (checked: boolean) => {
-    setNetwork(checked ? 'mainnet-beta' : 'devnet');
-  };
+	const shortenAddress = (address: string) => {
+		return `${address.slice(0, 4)}...${address.slice(-4)}`
+	}
 
-  const handleWalletClick = () => {
-    if (connected) {
-      setShowWalletModal(true);
-    } else {
-      setVisible(true);
-    }
-  };
+	return (
+		<div className="flex h-14 items-center justify-between border-b border-mtf-border bg-mtf-bg px-6">
+			<div className="max-w-md flex-1">
+				<div className="relative">
+					<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mtf-text-subtle" />
+					<input
+						type="text"
+						placeholder="Search funds..."
+						className="mtf-input w-full py-2 pl-10 text-sm"
+					/>
+				</div>
+			</div>
 
-  const shortenAddress = (address: string) => {
-    return `${address.slice(0, 4)}...${address.slice(-4)}`;
-  };
-
-  return (
-    <>
-      <div className="h-14 bg-[#0a0a0a] border-b border-white/5 flex items-center justify-between px-6">
-        <div className="flex-1 max-w-md">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-            <input
-              type="text"
-              placeholder="Search funds..."
-              className="w-full px-3 py-2 pl-10 rounded-lg bg-[#18181b] border border-white/5 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-cyan-500/30 transition-all"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Network Switch */}
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#18181b] border border-white/5">
-            <span className={`text-xs ${!isMainnet ? 'text-white' : 'text-white/40'}`}>Devnet</span>
-            <Switch
-              checked={isMainnet}
-              onCheckedChange={handleNetworkChange}
-            />
-            <span className={`text-xs ${isMainnet ? 'text-white' : 'text-white/40'}`}>Mainnet</span>
-          </div>
-
-          <button
-            onClick={handleWalletClick}
-            className={`px-4 py-2 rounded-lg text-white text-sm transition-all flex items-center gap-2 ${
-              connected
-                ? 'bg-[#18181b] border border-white/10 hover:bg-white/5'
-                : 'bg-cyan-500 hover:bg-cyan-400 text-black font-medium'
-            }`}
-          >
-            <Wallet className="w-4 h-4" />
-            {connected && publicKey
-              ? shortenAddress(publicKey.toBase58())
-              : 'Connect Wallet'
-            }
-          </button>
-        </div>
-      </div>
-
-      {/* Wallet Modal */}
-      {showWalletModal && connected && (
-        <WalletModal
-          isOpen={showWalletModal}
-          onClose={() => setShowWalletModal(false)}
-        />
-      )}
-    </>
-  );
+			<button
+				type="button"
+				onClick={handleWalletClick}
+				className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all ${
+					connected
+						? 'border border-mtf-border bg-mtf-bg-subtle text-mtf-text hover:bg-mtf-bg-muted'
+						: 'mtf-btn-primary'
+				}`}
+			>
+				<Wallet className="h-4 w-4" />
+				{connected && publicKey
+					? shortenAddress(publicKey.toBase58())
+					: 'Connect Wallet'}
+			</button>
+		</div>
+	)
 }

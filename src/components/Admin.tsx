@@ -220,30 +220,30 @@ export function Admin() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 mb-4">
               <Lock className="w-8 h-8 text-emerald-400" />
             </div>
-            <h1 className="text-2xl font-bold text-white">Admin Access</h1>
-            <p className="text-white/60 mt-2">Enter your credentials to continue</p>
+            <h1 className="text-2xl font-bold text-mtf-text">Admin Access</h1>
+            <p className="text-mtf-text-muted mt-2">Enter your credentials to continue</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm text-white/60 mb-2">Password</label>
+              <label className="block text-sm text-mtf-text-muted mb-2">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-emerald-500/50"
+                className="w-full px-4 py-3 bg-mtf-bg-muted border border-mtf-border rounded-xl text-mtf-text placeholder-white/40 focus:outline-none focus:border-emerald-500/50"
                 placeholder="Enter password"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm text-white/60 mb-2">Access Code</label>
+              <label className="block text-sm text-mtf-text-muted mb-2">Access Code</label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-emerald-500/50"
+                className="w-full px-4 py-3 bg-mtf-bg-muted border border-mtf-border rounded-xl text-mtf-text placeholder-white/40 focus:outline-none focus:border-emerald-500/50"
                 placeholder="Enter code"
                 required
               />
@@ -271,7 +271,7 @@ export function Admin() {
             </button>
           </form>
 
-          <p className="text-center text-white/40 text-xs mt-6">
+          <p className="text-center text-mtf-text-muted text-xs mt-6">
             Unauthorized access is prohibited
           </p>
         </div>
@@ -281,19 +281,19 @@ export function Admin() {
 
   // Admin dashboard
   return (
-    <div className="min-h-screen bg-black text-white p-6">
+    <div className="min-h-screen bg-black text-mtf-text p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-            <p className="text-white/60 mt-1">Tokenized Fund Platform Statistics</p>
+            <p className="text-mtf-text-muted mt-1">Dexora platform statistics</p>
           </div>
           <div className="flex items-center gap-4">
             <button
               onClick={fetchStats}
               disabled={loadingStats}
-              className="p-2 hover:bg-white/10 rounded-lg transition-all"
+              className="p-2 hover:bg-mtf-bg-muted rounded-lg transition-all"
               title="Refresh"
             >
               <RefreshCw className={`w-5 h-5 ${loadingStats ? 'animate-spin' : ''}`} />
@@ -315,77 +315,77 @@ export function Admin() {
           <>
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="p-2 bg-blue-500/20 rounded-lg">
                     <Layers className="w-5 h-5 text-blue-400" />
                   </div>
-                  <span className="text-white/60">Total Funds</span>
+                  <span className="text-mtf-text-muted">Total Funds</span>
                 </div>
                 <p className="text-3xl font-bold">{stats.database.totalEtfs}</p>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="p-2 bg-emerald-500/20 rounded-lg">
                     <Users className="w-5 h-5 text-emerald-400" />
                   </div>
-                  <span className="text-white/60">Unique Creators</span>
+                  <span className="text-mtf-text-muted">Unique Creators</span>
                 </div>
                 <p className="text-3xl font-bold">{stats.database.totalUsers}</p>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-cyan-500/20 rounded-lg">
+                  <div className="p-2 bg-mtf-bg-muted rounded-lg">
                     <Activity className="w-5 h-5 text-cyan-400" />
                   </div>
-                  <span className="text-white/60">Total Transactions</span>
+                  <span className="text-mtf-text-muted">Total Transactions</span>
                 </div>
                 <p className="text-3xl font-bold">{stats.database.totalTransactions}</p>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="p-2 bg-yellow-500/20 rounded-lg">
                     <Wallet className="w-5 h-5 text-yellow-400" />
                   </div>
-                  <span className="text-white/60">Dev Wallet (Devnet)</span>
+                  <span className="text-mtf-text-muted">Dev Wallet (Devnet)</span>
                 </div>
                 <p className="text-3xl font-bold">{stats.onChain.devWalletBalance.toFixed(4)} SOL</p>
               </div>
             </div>
 
             {/* Dev Wallet Info */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
+            <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6 mb-8">
               <h2 className="text-xl font-semibold mb-4">Platform Fee Wallet</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-white/60 text-sm mb-2">Wallet Address</p>
+                  <p className="text-mtf-text-muted text-sm mb-2">Wallet Address</p>
                   <div className="flex items-center gap-2">
-                    <code className="text-sm bg-white/5 px-3 py-2 rounded-lg flex-1 truncate">
+                    <code className="text-sm bg-mtf-bg-muted px-3 py-2 rounded-lg flex-1 truncate">
                       {stats.devWallet}
                     </code>
                     <a
                       href={`https://solscan.io/account/${stats.devWallet}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 hover:bg-white/10 rounded-lg"
+                      className="p-2 hover:bg-mtf-bg-muted rounded-lg"
                       title="View on Solscan (Mainnet)"
                     >
-                      <ExternalLink className="w-4 h-4 text-white/60" />
+                      <ExternalLink className="w-4 h-4 text-mtf-text-muted" />
                     </a>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-white/60 text-sm mb-2">Devnet Balance</p>
+                    <p className="text-mtf-text-muted text-sm mb-2">Devnet Balance</p>
                     <p className="text-xl font-semibold text-yellow-400">
                       {stats.onChain.devWalletBalance.toFixed(4)} SOL
                     </p>
                   </div>
                   <div>
-                    <p className="text-white/60 text-sm mb-2">Mainnet Balance</p>
+                    <p className="text-mtf-text-muted text-sm mb-2">Mainnet Balance</p>
                     <p className="text-xl font-semibold text-emerald-400">
                       {stats.onChain.devWalletBalanceMainnet.toFixed(4)} SOL
                     </p>
@@ -395,14 +395,14 @@ export function Admin() {
             </div>
 
             {/* KOL Label Management */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
+            <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6 mb-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-cyan-500/20 rounded-lg">
+                <div className="p-2 bg-mtf-bg-muted rounded-lg">
                   <Tag className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold">KOL Labels</h2>
-                  <p className="text-white/60 text-sm">Accounts with KOL label will have their funds shown in listings</p>
+                  <p className="text-mtf-text-muted text-sm">Accounts with KOL label will have their funds shown in listings</p>
                 </div>
               </div>
 
@@ -413,12 +413,12 @@ export function Admin() {
                   value={newWallet}
                   onChange={(e) => setNewWallet(e.target.value)}
                   placeholder="Wallet address"
-                  className="flex-1 px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-cyan-500/50"
+                  className="flex-1 px-4 py-2 bg-mtf-bg-muted border border-mtf-border rounded-lg text-mtf-text placeholder-white/40 focus:outline-none focus:border-cyan-500/50"
                 />
                 <select
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
-                  className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-cyan-500/50"
+                  className="px-4 py-2 bg-mtf-bg-muted border border-mtf-border rounded-lg text-mtf-text focus:outline-none focus:border-cyan-500/50"
                 >
                   <option value="KOL">KOL</option>
                   <option value="VIP">VIP</option>
@@ -426,7 +426,7 @@ export function Admin() {
                 </select>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-lg transition-all flex items-center gap-2"
+                  className="px-4 py-2 mtf-btn-primary font-semibold rounded-lg transition-all flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Add
@@ -449,22 +449,22 @@ export function Admin() {
                   {userLabels.map((label) => (
                     <div
                       key={label.wallet_address}
-                      className="flex items-center justify-between p-3 bg-white/5 rounded-lg"
+                      className="flex items-center justify-between p-3 bg-mtf-bg-muted rounded-lg"
                     >
                       <div className="flex items-center gap-3">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           label.label === 'KOL'
-                            ? 'bg-cyan-500/20 text-cyan-300'
+                            ? 'bg-mtf-bg-muted text-mtf-text'
                             : label.label === 'VIP'
                             ? 'bg-yellow-500/20 text-yellow-300'
                             : 'bg-blue-500/20 text-blue-300'
                         }`}>
                           {label.label}
                         </span>
-                        <code className="text-sm text-white/80">{label.wallet_address}</code>
+                        <code className="text-sm text-mtf-text">{label.wallet_address}</code>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-white/40">
+                        <span className="text-xs text-mtf-text-muted">
                           {new Date(label.created_at).toLocaleDateString()}
                         </span>
                         <button
@@ -472,25 +472,25 @@ export function Admin() {
                           className="p-2 hover:bg-red-500/20 rounded-lg transition-all group"
                           title="Remove label"
                         >
-                          <Trash2 className="w-4 h-4 text-white/40 group-hover:text-red-400" />
+                          <Trash2 className="w-4 h-4 text-mtf-text-muted group-hover:text-red-400" />
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-white/40 text-center py-8">No labels added yet</p>
+                <p className="text-mtf-text-muted text-center py-8">No labels added yet</p>
               )}
             </div>
 
             {/* Recent ETFs */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
+            <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6 mb-8">
               <h2 className="text-xl font-semibold mb-4">Recent Funds</h2>
               {stats.database.recentEtfs.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="text-left text-white/60 text-sm border-b border-white/10">
+                      <tr className="text-left text-mtf-text-muted text-sm border-b border-mtf-border">
                         <th className="pb-3 pr-4">Name</th>
                         <th className="pb-3 pr-4">Creator</th>
                         <th className="pb-3 pr-4">Market Cap</th>
@@ -500,12 +500,12 @@ export function Admin() {
                     </thead>
                     <tbody>
                       {stats.database.recentEtfs.map((etf: any) => (
-                        <tr key={etf.id} className="border-b border-white/5">
+                        <tr key={etf.id} className="border-b border-mtf-border">
                           <td className="py-3 pr-4 font-medium">{etf.name}</td>
                           <td className="py-3 pr-4">
                             <button
                               onClick={() => copyToClipboard(etf.creator)}
-                              className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors group"
+                              className="flex items-center gap-1.5 text-mtf-text-muted hover:text-mtf-text transition-colors group"
                               title="Click to copy full address"
                             >
                               <span className="text-sm">{etf.creator?.slice(0, 8)}...</span>
@@ -526,7 +526,7 @@ export function Admin() {
                               {etf.network}
                             </span>
                           </td>
-                          <td className="py-3 text-white/60 text-sm">
+                          <td className="py-3 text-mtf-text-muted text-sm">
                             {new Date(etf.created_at).toLocaleString()}
                           </td>
                         </tr>
@@ -535,18 +535,18 @@ export function Admin() {
                   </table>
                 </div>
               ) : (
-                <p className="text-white/40 text-center py-8">No funds created yet</p>
+                <p className="text-mtf-text-muted text-center py-8">No funds created yet</p>
               )}
             </div>
 
             {/* Recent Transactions */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+            <div className="bg-mtf-bg-muted border border-mtf-border rounded-2xl p-6">
               <h2 className="text-xl font-semibold mb-4">Recent Transactions</h2>
               {stats.database.recentTransactions.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="text-left text-white/60 text-sm border-b border-white/10">
+                      <tr className="text-left text-mtf-text-muted text-sm border-b border-mtf-border">
                         <th className="pb-3 pr-4">Type</th>
                         <th className="pb-3 pr-4">User</th>
                         <th className="pb-3 pr-4">Amount</th>
@@ -556,7 +556,7 @@ export function Admin() {
                     </thead>
                     <tbody>
                       {stats.database.recentTransactions.map((tx: any) => (
-                        <tr key={tx.id} className="border-b border-white/5">
+                        <tr key={tx.id} className="border-b border-mtf-border">
                           <td className="py-3 pr-4">
                             <span className={`px-2 py-1 rounded text-xs ${
                               tx.type === 'buy'
@@ -568,7 +568,7 @@ export function Admin() {
                               {tx.type}
                             </span>
                           </td>
-                          <td className="py-3 pr-4 text-white/60 text-sm">
+                          <td className="py-3 pr-4 text-mtf-text-muted text-sm">
                             {tx.user_wallet?.slice(0, 8)}...
                           </td>
                           <td className="py-3 pr-4">{tx.amount} SOL</td>
@@ -583,10 +583,10 @@ export function Admin() {
                                 {tx.tx_hash.slice(0, 8)}...
                               </a>
                             ) : (
-                              <span className="text-white/40">-</span>
+                              <span className="text-mtf-text-muted">-</span>
                             )}
                           </td>
-                          <td className="py-3 text-white/60 text-sm">
+                          <td className="py-3 text-mtf-text-muted text-sm">
                             {new Date(tx.created_at).toLocaleDateString()}
                           </td>
                         </tr>
@@ -595,17 +595,17 @@ export function Admin() {
                   </table>
                 </div>
               ) : (
-                <p className="text-white/40 text-center py-8">No transactions yet</p>
+                <p className="text-mtf-text-muted text-center py-8">No transactions yet</p>
               )}
             </div>
 
             {/* Last Updated */}
-            <p className="text-center text-white/40 text-sm mt-6">
+            <p className="text-center text-mtf-text-muted text-sm mt-6">
               Last updated: {new Date(stats.timestamp).toLocaleString()}
             </p>
           </>
         ) : (
-          <div className="text-center py-20 text-white/60">
+          <div className="text-center py-20 text-mtf-text-muted">
             Failed to load stats. Click refresh to try again.
           </div>
         )}

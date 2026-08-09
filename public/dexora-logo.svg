@@ -1,0 +1,11 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Core -->
+  <circle cx="40" cy="40" r="10" fill="#EDEDED"/>
+  <!-- Orbit -->
+  <ellipse cx="40" cy="40" rx="26" ry="12" stroke="#333333" stroke-width="1.5"/>
+  <!-- Nodes -->
+  <circle cx="14" cy="40" r="3" fill="#4ADE80"/>
+  <circle cx="66" cy="40" r="3" fill="#888888"/>
+  <circle cx="40" cy="16" r="3" fill="#EDEDED"/>
+  <circle cx="40" cy="64" r="3" fill="#666666"/>
+</svg>

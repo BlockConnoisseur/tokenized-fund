@@ -1,3 +1,5 @@
+import { getStockByMint } from './stockTokens'
+
 // Token logo mappings for well-known Solana tokens
 // These are official/commonly used logo URLs
 
@@ -51,6 +53,11 @@ export function getTokenLogo(address: string): string | null {
   if (TOKEN_LOGOS[address]) {
     return TOKEN_LOGOS[address];
   }
+
+  const stock = getStockByMint(address)
+  if (stock?.logoUrl) {
+    return stock.logoUrl
+  }
   
   // Fallback to Jupiter's token list
   return `https://tokens.jup.ag/token/${address}/logo`;
@@ -65,5 +72,30 @@ export function getTokenLogoWithFallback(address: string, symbol?: string): stri
   
   // Return a placeholder based on symbol first letter
   return '';  // Return empty to show initial letter fallback in UI
+}
+
+export const SOL_MINT = 'So11111111111111111111111111111111111111112'
+
+export const SOL_LOGO_URL = TOKEN_LOGOS[SOL_MINT]
+
+export const AVATAR_PALETTE = [
+  '#0f172a',
+  '#334155',
+  '#64748b',
+  '#16a34a',
+  '#0ea5e9',
+  '#8b5cf6',
+  '#f59e0b',
+  '#f2f2f2',
+] as const
+
+/** Stable color for a ticker/address, picked from AVATAR_PALETTE. */
+export function tickerAvatarColor(key: string): string {
+  let hash = 0
+  const s = (key || '?').toUpperCase()
+  for (let i = 0; i < s.length; i++) {
+    hash = (hash * 31 + s.charCodeAt(i)) | 0
+  }
+  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length]
 }
 

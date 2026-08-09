@@ -10,10 +10,16 @@
       "destination": "/vite-build/index.html"
     },
     {
+      "source": "/app",
+      "destination": "/vite-build/index.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/vite-build/index.html"
+    },
+    {
       "source": "/assets/:path*",
       "destination": "/vite-build/assets/:path*"
     }
   ]
 }
-
-

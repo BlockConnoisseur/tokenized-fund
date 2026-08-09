@@ -1,12 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/tf.png" />
+    <link rel="icon" type="image/svg+xml" href="/dexora-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tokenized Fund</title>
-    <script type="module" crossorigin src="/assets/index-BkqcycsV.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BNnOe1Kk.css">
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Dexora: create and invest in weighted baskets of tokenized stocks and stock-quoted tokens on Solana." />
+    <title>Dexora | Stock funds on Solana</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('dexora-theme') || localStorage.getItem('indexora-theme') || localStorage.getItem('mtf-theme');
+          var theme = stored === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-BTuY3fAQ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DwTk7hoR.css">
   </head>
   <body>
     <div id="root"></div>

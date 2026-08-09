@@ -1,0 +1,148 @@
+{
+  "source": "https://www.stonkfun.xyz/api/platform-pools",
+  "fetchedAt": "2026-08-09T20:13:23.467Z",
+  "coins": [
+    {
+      "mint": "7ssJZGFT3twGqeYA1kvpoMWwZYvMZvrMEbjRaWgg46BL",
+      "symbol": "BUTTHOLE",
+      "name": "BUTTHOLE",
+      "logoUrl": "https://gateway.irys.xyz/CwPUFPnbHxAKQq71YFYTHSRovwTt2hZqYne3RGbp2a5Z",
+      "quoteSymbol": "ANTHROPIC",
+      "quoteMint": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+      "quoteCategory": "prestock",
+      "marketCapUsd": 1969846.8917366625,
+      "volume24hUsd": 170631.15898707134,
+      "priceChange24h": -56.86711624878189
+    },
+    {
+      "mint": "7LA4wwjoXU4hAdwX1eT5ouuSsMrHq9wHQBfAyPfJK1eQ",
+      "symbol": "CLANKER",
+      "name": "Clanker",
+      "logoUrl": "https://gateway.irys.xyz/2Hba15vHpRBFot5Yp154FZMEoF9EKicj2YxaKebxpKaU",
+      "quoteSymbol": "ROBOSTRATEGY",
+      "quoteMint": "BoTx8y9ynfdxf5ZjWtCoBVkff52qKA82ysaLU8ZM6d8T",
+      "quoteCategory": "backpack",
+      "marketCapUsd": 197940.5551888694,
+      "volume24hUsd": 132659.84960029722,
+      "priceChange24h": 12.55441784456357
+    },
+    {
+      "mint": "GGDbhzambPp4WiNQK2aXena27DqszYtq5gPhG61PU6SH",
+      "symbol": "SSX",
+      "name": "Solana Stock Index",
+      "logoUrl": "https://gateway.irys.xyz/7ZMm1AtEkwEJRsXWQSP6KKy7sDUkxMhy8kZkvi2kUgGD",
+      "quoteSymbol": "SPYX",
+      "quoteMint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 114848.86933401259,
+      "volume24hUsd": 91909.01036219216,
+      "priceChange24h": 1557.0057474220132
+    },
+    {
+      "mint": "CTMV7yXV1mpucM7svPEtmVFBB8g6hqHGVPczmbYrj9Jb",
+      "symbol": "URANUS",
+      "name": "Uranus",
+      "logoUrl": "https://gateway.irys.xyz/FUDfoX1TaihrebRcqF9Q4QjbiEWtfGcuGhgKFhxp2wCt",
+      "quoteSymbol": "SPCXX",
+      "quoteMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 110275.82121597274,
+      "volume24hUsd": 163935.02053692355,
+      "priceChange24h": 1959.665486460433
+    },
+    {
+      "mint": "GhuEi5AWtZaWuAda4ysJwMTzU8oMdjiL1bz6eziptT2p",
+      "symbol": "FROGE",
+      "name": "Froge",
+      "logoUrl": "https://gateway.irys.xyz/j3zaNvBrFNheNLvnJjgfhYZK48Z8a9mUeKKXd7dfarb",
+      "quoteSymbol": "OPENAI",
+      "quoteMint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+      "quoteCategory": "tessera",
+      "marketCapUsd": 98889.11545928364,
+      "volume24hUsd": 116073.17545001161,
+      "priceChange24h": -67.54502660726182
+    },
+    {
+      "mint": "An5kwg9EJi3rcuKAGK8vFG1SgGQ2ceHqoz87jVi9xKs4",
+      "symbol": "BOT",
+      "name": "BOT",
+      "logoUrl": "https://gateway.irys.xyz/GBvTKSEdVCWZkvUpP99W438ARfzZUVFAo84iMg9y1EQU",
+      "quoteSymbol": "SPCXX",
+      "quoteMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 96756.7071393315,
+      "volume24hUsd": 732246.6477726386
+    },
+    {
+      "mint": "7hGgx1VtNTj193fFXXuMEkp1MRV6JbWYgMBhHRYxaxu2",
+      "symbol": "FRIES",
+      "name": "Fries",
+      "logoUrl": "https://gateway.irys.xyz/7aCpfQtRQrBY11tmE3MyT5ppG89NVeKSWBLqB7TQ3uP4",
+      "quoteSymbol": "MCDX",
+      "quoteMint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 82215.52782552147,
+      "volume24hUsd": 81647.99787734184,
+      "priceChange24h": -42.334588657306796
+    },
+    {
+      "mint": "8fkAyLEyxSyW6yazqSHMpV2TjUzP4o9MHqMfNAQdcfPy",
+      "symbol": "GOBLIN",
+      "name": "GOBLINCOIN",
+      "logoUrl": "https://gateway.irys.xyz/2AhGncgbSok1GXspyiLNmo3MqNRwrmqGYT3mwuBrncun",
+      "quoteSymbol": "OPENAI",
+      "quoteMint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+      "quoteCategory": "tessera",
+      "marketCapUsd": 65818.85471906004,
+      "volume24hUsd": 119072.9156544065,
+      "priceChange24h": -67.0402168158525
+    },
+    {
+      "mint": "4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz",
+      "symbol": "GTA6",
+      "name": "GTA VI",
+      "logoUrl": "https://gateway.irys.xyz/BrrVpKz9tVFg1sbjmV2fNgMhYKuUPBggTsmBar6T4ino",
+      "quoteSymbol": "TTWO",
+      "quoteMint": "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo",
+      "quoteCategory": "backpack",
+      "marketCapUsd": 58823.78245569168,
+      "volume24hUsd": 57034.886830891046,
+      "priceChange24h": -73.67526545485738
+    },
+    {
+      "mint": "FRBrpR2K5g77VjbSjKFS2V4huAddxVmhD7g2oobcLmmM",
+      "symbol": "DROYD",
+      "name": "GEORGE DROYD",
+      "logoUrl": "https://gateway.irys.xyz/27U5GSuuVuA56LAE69SgkVzZDRjxKzjnncwpaGRMwwac",
+      "quoteSymbol": "NEURALINK",
+      "quoteMint": "PrekqLJvJ3qVdXmBGDiexvwUTF4rLFDa6HWS4HJbw9S",
+      "quoteCategory": "prestock",
+      "marketCapUsd": 44896.02451954935,
+      "volume24hUsd": 49721.64524735066,
+      "priceChange24h": -23.15779899843641
+    },
+    {
+      "mint": "7U8yGfxHLkpuU8Py9vGAbQhLBc5bCQ1UriWdSYyTFa5t",
+      "symbol": "ABTC",
+      "name": "ANIME BITCOIN",
+      "logoUrl": "https://gateway.irys.xyz/78qQSjuV3dWCcHkKHbNDUhkq1Gmpm2fJwTJY2s9RVgpw",
+      "quoteSymbol": "MSTRX",
+      "quoteMint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 41702.5929537614,
+      "volume24hUsd": 84300.13608722202,
+      "priceChange24h": -25.25739526626768
+    },
+    {
+      "mint": "HB8gX1sfwWPVLnU7b4Ma5J41Dx28H4zHKNg7mzR3UEu3",
+      "symbol": "BOT",
+      "name": "Grokbot",
+      "logoUrl": "https://gateway.irys.xyz/9LJTj7bEAD5vzMYRWu8jThrMntqqqR9EKpTpt6KdnzRp",
+      "quoteSymbol": "SPCXX",
+      "quoteMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "quoteCategory": "xstock",
+      "marketCapUsd": 36510.14841728709,
+      "volume24hUsd": 121676.92656812785
+    }
+  ]
+}

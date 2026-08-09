@@ -1,24 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: "MTF",
-  description: "Create, list, and trade custom ETFs made up of Solana tokens",
-  icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
-  },
-};
+	title: 'Dexora',
+	description:
+		'Dexora — create, list, and trade custom funds of tokenized stocks and stock-quoted tokens on Solana',
+	icons: {
+		icon: '/dexora-logo.svg',
+		shortcut: '/dexora-logo.svg',
+		apple: '/dexora-logo.svg',
+	},
+}
 
 export default function RootLayout({
-  children,
+	children,
 }: Readonly<{
-  children: React.ReactNode;
+	children: React.ReactNode
 }>) {
-  // Minimal layout - Vite app handles its own UI
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+	return (
+		<html lang="en">
+			<body>{children}</body>
+		</html>
+	)
 }

@@ -12,17 +12,19 @@ import {
 import { Info, MoreHorizontal, Loader2, TrendingDown, Wallet } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
-import { useWalletModal } from '@solana/wallet-adapter-react-ui';
+import { useWalletModalUI } from '../contexts/WalletModalContext'
 import { apiGet } from '../lib/api';
 import type { PortfolioResponse } from '../types';
-import { useNetwork } from '../contexts/NetworkContext';
-import { useEtfTransaction } from '../hooks/useEtfTransaction';
+import { useNetwork } from '../contexts/NetworkContext'
+import { useEtfTransaction } from '../hooks/useEtfTransaction'
+import { useChartTheme } from '../hooks/useChartTheme'
 
 export function Portfolio() {
-  const { publicKey } = useWallet();
-  const { connection } = useConnection();
-  const { network } = useNetwork();
-  const { setVisible } = useWalletModal();
+  const { publicKey } = useWallet()
+  const { connection } = useConnection()
+  const { network } = useNetwork()
+  const { openConnect } = useWalletModalUI()
+  const chart = useChartTheme()
   const {
     isLoading: txLoading,
     currentStep,
@@ -213,7 +215,7 @@ export function Portfolio() {
 
   // Skeleton loader component
   const Skeleton = ({ className }: { className?: string }) => (
-    <div className={`bg-white/5 animate-pulse rounded ${className}`} />
+    <div className={`bg-mtf-bg-muted animate-pulse rounded ${className}`} />
   );
 
   if (!publicKey) {
@@ -222,19 +224,18 @@ export function Portfolio() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-semibold mb-1">Portfolio</h1>
-            <p className="text-sm text-white/60">Your Tokenized Fund investments and holdings</p>
+            <p className="text-sm text-mtf-text-muted">Your Dexora investments and holdings</p>
           </div>
         </div>
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/[0.06] p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
-            <Wallet className="w-6 h-6 text-white/25" />
+        <div className="mtf-card p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-mtf-bg-muted border border-mtf-border flex items-center justify-center mx-auto mb-5">
+            <Wallet className="w-6 h-6 text-mtf-text-subtle" />
           </div>
-          <p className="text-white/70 text-lg font-bold mb-1">Connect wallet</p>
-          <p className="text-xs text-white/30 mb-6">View holdings, performance, and fund positions</p>
+          <p className="text-mtf-text text-lg font-bold mb-1">Connect wallet</p>
+          <p className="text-xs text-mtf-text-subtle mb-6">View holdings, performance, and fund positions</p>
           <button
-            onClick={() => setVisible(true)}
-            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-sm font-bold"
-            style={{ transition: 'transform 100ms, background-color 150ms', boxShadow: '0 0 24px rgba(34,211,238,0.2)' }}
+            onClick={openConnect}
+            className="mtf-btn-primary px-5 py-2.5 text-sm"
           >
             Connect Wallet
           </button>
@@ -248,10 +249,10 @@ export function Portfolio() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-1">Tokenized Fund</p>
-          <h1 className="text-3xl font-black tracking-tight">Portfolio</h1>
+          <p className="mtf-subtitle mb-1">Solana</p>
+          <h1 className="text-3xl font-black tracking-tight text-mtf-text">Portfolio</h1>
         </div>
-        <div className="flex items-center gap-2 text-sm text-white/60">
+        <div className="flex items-center gap-2 text-sm text-mtf-text-muted">
           <Wallet className="w-4 h-4" />
           <span>{solBalance.toFixed(4)} SOL</span>
         </div>
@@ -260,41 +261,36 @@ export function Portfolio() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Bar Chart */}
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+        <div className="mtf-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold">Portfolio Health Report</h2>
+            <h2 className="text-base font-bold text-mtf-text">Portfolio Health Report</h2>
           </div>
 
           {loading ? (
             <Skeleton className="h-64" />
           ) : chartData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-white/40">No history yet</div>
+            <div className="h-64 flex items-center justify-center text-mtf-text-muted">No history yet</div>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%" minHeight={256}>
                 <BarChart data={chartData} barGap={8}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} vertical={false} />
                   <XAxis
                     dataKey="label"
-                    stroke="rgba(255,255,255,0.2)"
-                    tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.05)' }}
+                    stroke={chart.axis}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
+                    axisLine={{ stroke: chart.axis }}
                   />
                   <YAxis
-                    stroke="rgba(255,255,255,0.2)"
-                    tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.05)' }}
+                    stroke={chart.axis}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
+                    axisLine={{ stroke: chart.axis }}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#18181b',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                    }}
-                    itemStyle={{ color: '#fff' }}
+                    contentStyle={chart.tooltip}
+                    itemStyle={chart.tooltipItem}
                     formatter={(value: any) => [`${Number(value).toFixed(4)} SOL`, 'Value']}
-                    cursor={{ fill: 'transparent', stroke: '#ffffff', strokeWidth: 2, strokeDasharray: '5 5' }}
+                    cursor={{ fill: 'transparent', stroke: chart.cursorStroke, strokeWidth: 2, strokeDasharray: '5 5' }}
                   />
                   <Bar
                     dataKey="pnl"
@@ -309,48 +305,43 @@ export function Portfolio() {
         </div>
 
         {/* Line Chart */}
-        <div className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+        <div className="mtf-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold">Performance Trends</h2>
+            <h2 className="text-base font-bold text-mtf-text">Performance Trends</h2>
           </div>
 
           {loading ? (
             <Skeleton className="h-64" />
           ) : chartData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-white/40">No history yet</div>
+            <div className="h-64 flex items-center justify-center text-mtf-text-muted">No history yet</div>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%" minHeight={256}>
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} vertical={false} />
                   <XAxis
                     dataKey="label"
-                    stroke="rgba(255,255,255,0.2)"
-                    tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.05)' }}
+                    stroke={chart.axis}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
+                    axisLine={{ stroke: chart.axis }}
                   />
                   <YAxis
-                    stroke="rgba(255,255,255,0.2)"
-                    tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
-                    axisLine={{ stroke: 'rgba(255,255,255,0.05)' }}
+                    stroke={chart.axis}
+                    tick={{ fill: chart.tick, fontSize: 12 }}
+                    axisLine={{ stroke: chart.axis }}
                     tickFormatter={(value) => `${Number(value).toFixed(2)}`}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#18181b',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                    }}
-                    itemStyle={{ color: '#fff' }}
+                    contentStyle={chart.tooltip}
+                    itemStyle={chart.tooltipItem}
                     formatter={(value: any) => [`${Number(value).toFixed(4)} SOL`, 'P&L']}
                   />
                   <Line
                     type="monotone"
                     dataKey="pnl"
-                    stroke="#22d3ee"
+                    stroke={chart.accent}
                     strokeWidth={3}
-                    dot={{ fill: '#22d3ee', r: 4 }}
+                    dot={{ fill: chart.accent, r: 4 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -362,29 +353,29 @@ export function Portfolio() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-[#0d0d14] rounded-2xl border border-white/5 p-6">
+          <div key={index} className="mtf-card p-6">
             <div className="flex items-start justify-between mb-2">
-              <p className="text-sm text-white/40">{stat.label}</p>
-              <button className="text-white/40 hover:text-white/60">
+              <p className="text-sm text-mtf-text-muted">{stat.label}</p>
+              <button className="text-mtf-text-muted hover:text-mtf-text">
                 <Info className="w-4 h-4" />
               </button>
             </div>
             {loading ? (
               <Skeleton className="h-8 w-24 mb-1" />
             ) : (
-              <p className="text-2xl font-semibold mb-1">{stat.value}</p>
+              <p className="text-2xl font-semibold mb-1 text-mtf-text">{stat.value}</p>
             )}
             {stat.change && (
-              <p className={`text-sm ${stat.positive ? 'text-emerald-400' : 'text-red-400'}`}>{stat.change}</p>
+              <p className={`text-sm ${stat.positive ? 'text-gain' : 'text-loss'}`}>{stat.change}</p>
             )}
-            <p className="text-xs text-white/30 mt-1">{stat.note}</p>
+            <p className="text-xs text-mtf-text-subtle mt-1">{stat.note}</p>
           </div>
         ))}
       </div>
 
       {/* Holdings Table */}
-      <div className="bg-[#0d0d14] rounded-2xl border border-white/5 overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/5">
+      <div className="mtf-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-mtf-border">
           <h2 className="text-base font-bold">Your Holdings</h2>
         </div>
 
@@ -396,32 +387,32 @@ export function Portfolio() {
           </div>
         ) : portfolio?.holdings.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-white/40">No holdings yet</p>
+            <p className="text-mtf-text-muted">No holdings yet</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/5">
+                <tr className="border-b border-mtf-border">
                   <th className="px-6 py-3 text-left">
-                    <input type="checkbox" className="w-4 h-4 rounded bg-black/20 border border-white/10" />
+                    <input type="checkbox" className="w-4 h-4 rounded bg-mtf-bg-subtle border border-mtf-border" />
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Fund Name
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Creator
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Performance
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Invested
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-mtf-text-muted uppercase tracking-wider">
                     Current Value
                   </th>
                   <th className="px-6 py-3"></th>
@@ -438,38 +429,38 @@ export function Portfolio() {
                   const shortCreator = creator ? `${creator.slice(0, 4)}...${creator.slice(-4)}` : 'Unknown';
 
                   return (
-                    <tr key={investmentId || index} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                    <tr key={investmentId || index} className="border-b border-mtf-border hover:bg-mtf-bg-muted transition-colors">
                       <td className="px-6 py-4">
-                        <input type="checkbox" className="w-4 h-4 rounded bg-black/20 border border-white/10" />
+                        <input type="checkbox" className="w-4 h-4 rounded bg-mtf-bg-subtle border border-mtf-border" />
                       </td>
                       <td className="px-6 py-4">
                         <span className="text-sm font-medium">{holding.etf?.name || 'Unknown Fund'}</span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-white/60">{shortCreator}</td>
+                      <td className="px-6 py-4 text-sm text-mtf-text-muted">{shortCreator}</td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
-                          <span className="text-sm text-white/60">Active</span>
+                          <div className="w-2 h-2 rounded-full bg-gain"></div>
+                          <span className="text-sm text-mtf-text-muted">Active</span>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`text-sm ${perf >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                        <span className={`text-sm ${perf >= 0 ? 'text-gain' : 'text-loss'}`}>
                           {perf >= 0 ? '+' : ''}{perf.toFixed(2)}%
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-white/60">{invested.toFixed(4)} SOL</td>
-                      <td className="px-6 py-4 text-sm text-white/60">{currentVal.toFixed(4)} SOL</td>
+                      <td className="px-6 py-4 text-sm text-mtf-text-muted">{invested.toFixed(4)} SOL</td>
+                      <td className="px-6 py-4 text-sm text-mtf-text-muted">{currentVal.toFixed(4)} SOL</td>
                       <td className="px-6 py-4">
                         {investmentId && (
                           <button
                             onClick={() => setShowSellModal(investmentId)}
                             disabled={sellingEtfId === investmentId}
-                            className="p-2 rounded hover:bg-red-500/20 transition-colors group disabled:opacity-50"
+                            className="p-2 rounded hover:bg-loss/20 transition-colors group disabled:opacity-50"
                           >
                             {sellingEtfId === investmentId ? (
-                              <Loader2 className="w-4 h-4 text-red-400 animate-spin" />
+                              <Loader2 className="w-4 h-4 text-loss animate-spin" />
                             ) : (
-                              <TrendingDown className="w-4 h-4 text-white/40 group-hover:text-red-400" />
+                              <TrendingDown className="w-4 h-4 text-mtf-text-muted group-hover:text-loss" />
                             )}
                           </button>
                         )}
@@ -486,7 +477,7 @@ export function Portfolio() {
       {/* Sell Modal */}
       {showSellModal && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-          <div className="bg-[#0d0d14] border border-white/10 rounded-2xl p-8 max-w-md w-full mx-4">
+          <div className="bg-mtf-bg border border-mtf-border rounded-2xl p-8 max-w-md w-full mx-4">
             {(() => {
               const holding = portfolio?.holdings.find((h: any) => h.investmentId === showSellModal);
               const holdingAny = holding as any;
@@ -501,28 +492,28 @@ export function Portfolio() {
                   <h3 className="text-2xl font-bold mb-6">Sell Entire {etfName} Position</h3>
 
                   <div className="space-y-4 mb-6">
-                    <div className="flex justify-between text-white">
+                    <div className="flex justify-between text-mtf-text">
                       <span>Invested:</span>
-                      <span className="text-white">{invested.toFixed(4)} SOL</span>
+                      <span className="text-mtf-text">{invested.toFixed(4)} SOL</span>
                     </div>
-                    <div className="flex justify-between text-white">
+                    <div className="flex justify-between text-mtf-text">
                       <span>Current value:</span>
-                      <span className="text-white">{currentVal.toFixed(4)} SOL</span>
+                      <span className="text-mtf-text">{currentVal.toFixed(4)} SOL</span>
                     </div>
-                    <div className="flex justify-between text-white">
+                    <div className="flex justify-between text-mtf-text">
                       <span>Unrealized P&L:</span>
-                      <span className={pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                      <span className={pnl >= 0 ? 'text-gain' : 'text-loss'}>
                         {pnl >= 0 ? '+' : ''}{pnl.toFixed(4)} SOL
                       </span>
                     </div>
-                    <div className="flex justify-between text-white">
+                    <div className="flex justify-between text-mtf-text">
                       <span>Tokens to sell:</span>
-                      <span className="text-white">{tokensPurchased.length} tokens</span>
+                      <span className="text-mtf-text">{tokensPurchased.length} tokens</span>
                     </div>
                   </div>
 
-                  <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mb-6">
-                    <p className="text-sm text-yellow-300">
+                  <div className="bg-yellow-500/10 border border-mtf-accent/30 rounded-lg p-3 mb-6">
+                    <p className="text-sm text-mtf-accent">
                       This will sell your entire fund position. All {tokensPurchased.length} tokens will be swapped back to SOL.
                     </p>
                   </div>
@@ -530,14 +521,14 @@ export function Portfolio() {
                   <div className="flex gap-4">
                     <button
                       onClick={() => setShowSellModal(null)}
-                      className="flex-1 px-4 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all"
+                      className="flex-1 px-4 py-3 bg-mtf-bg-muted hover:bg-white/20 rounded-xl transition-all"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => handleSell(showSellModal)}
                       disabled={sellingEtfId === showSellModal}
-                      className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 rounded-xl font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="flex-1 px-4 py-3 bg-loss hover:bg-loss/90 text-white rounded-xl font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {sellingEtfId === showSellModal ? (
                         <>

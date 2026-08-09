@@ -1,16 +1,16 @@
-import { Wallet, Trash2, Twitter, LogOut, Loader2, ExternalLink, Settings as SettingsIcon } from 'lucide-react';
+import { Wallet, Trash2, Twitter, LogOut, Loader2, Settings as SettingsIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { Connection, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { apiGet, apiPost } from '../lib/api';
 import { useNetwork } from '../contexts/NetworkContext';
+import { useWalletModalUI } from '../contexts/WalletModalContext';
 
 export function Settings() {
   const { publicKey, disconnect, connected } = useWallet();
-  const { setVisible } = useWalletModal();
-  const { rpcEndpoint, isDevnet } = useNetwork();
+  const { openConnect } = useWalletModalUI();
+  const { rpcEndpoint } = useNetwork();
   const [xUsername, setXUsername] = useState('');
   const [isXConnected, setIsXConnected] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
@@ -263,32 +263,32 @@ export function Settings() {
     <div className="max-w-5xl mx-auto px-6 lg:px-8 py-12">
       {/* Hero Section */}
       <div className="mb-12">
-        <h1 className="text-5xl tracking-tight">Settings</h1>
+        <p className="mtf-subtitle mb-1">Account</p>
+        <h1 className="font-heading text-5xl tracking-tight text-mtf-text">Settings</h1>
       </div>
 
       {/* Error/Success Messages */}
       {error && (
-        <div className="mb-6 rounded-2xl border border-red-500/50 bg-red-500/10 p-4">
-          <p className="text-red-300">{error}</p>
+        <div className="mb-6 rounded-2xl border border-loss/50 bg-loss/10 p-4">
+          <p className="text-loss">{error}</p>
         </div>
       )}
       {success && (
-        <div className="mb-6 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 p-4">
-          <p className="text-emerald-300">{success}</p>
+        <div className="mb-6 rounded-2xl border border-gain/50 bg-gain/10 p-4">
+          <p className="text-gain">{success}</p>
         </div>
       )}
 
       {!connected ? (
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d14] p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-5">
-            <Wallet className="w-6 h-6 text-white/25" />
+        <div className="mtf-card p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-mtf-bg-muted border border-mtf-border flex items-center justify-center mx-auto mb-5">
+            <Wallet className="w-6 h-6 text-mtf-text-subtle" />
           </div>
-          <p className="text-white/70 text-lg font-bold mb-1">Connect wallet</p>
-          <p className="text-xs text-white/30 mb-6">Manage wallet settings and connect X</p>
+          <p className="text-mtf-text text-lg font-bold mb-1">Connect wallet</p>
+          <p className="text-xs text-mtf-text-subtle mb-6">Manage wallet settings and connect X</p>
           <button
-            onClick={() => setVisible(true)}
-            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-black text-sm font-bold"
-            style={{ transition: 'transform 100ms, background-color 150ms', boxShadow: '0 0 24px rgba(34,211,238,0.2)' }}
+            onClick={openConnect}
+            className="mtf-btn-primary px-5 py-2.5 text-sm"
           >
             Connect Wallet
           </button>
@@ -302,8 +302,8 @@ export function Settings() {
                 onClick={() => setActiveSection('wallet')}
                 className={`w-full flex items-center gap-2 px-4 py-3 rounded-lg text-left transition-all ${
                   activeSection === 'wallet'
-                    ? 'bg-white/10 text-white'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-mtf-bg-muted text-mtf-text'
+                    : 'text-mtf-text-muted hover:text-mtf-text hover:bg-mtf-bg-muted'
                 }`}
               >
                 <Wallet className="w-4 h-4" />
@@ -313,8 +313,8 @@ export function Settings() {
                 onClick={() => setActiveSection('x-account')}
                 className={`w-full flex items-center gap-2 px-4 py-3 rounded-lg text-left transition-all ${
                   activeSection === 'x-account'
-                    ? 'bg-white/10 text-white'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-mtf-bg-muted text-mtf-text'
+                    : 'text-mtf-text-muted hover:text-mtf-text hover:bg-mtf-bg-muted'
                 }`}
               >
                 <Twitter className="w-4 h-4" />
@@ -324,8 +324,8 @@ export function Settings() {
                 onClick={() => setActiveSection('danger')}
                 className={`w-full flex items-center gap-2 px-4 py-3 rounded-lg text-left transition-all ${
                   activeSection === 'danger'
-                    ? 'bg-red-500/20 text-red-400'
-                    : 'text-red-400/60 hover:text-red-400 hover:bg-red-500/10'
+                    ? 'bg-loss/20 text-loss'
+                    : 'text-loss/60 hover:text-loss hover:bg-loss/10'
                 }`}
               >
                 <Trash2 className="w-4 h-4" />
@@ -338,45 +338,34 @@ export function Settings() {
           <div className="flex-1">
             {/* Wallet Section */}
             {activeSection === 'wallet' && (
-              <div className="rounded-2xl border border-white/10 backdrop-blur-sm p-8">
+              <div className="rounded-2xl border border-mtf-border backdrop-blur-sm p-8">
                 <div className="flex items-center gap-2 mb-6">
-                  <Wallet className="w-6 h-6 text-white/80" />
+                  <Wallet className="w-6 h-6 text-mtf-text" />
                   <h3 className="text-2xl">Wallet</h3>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-lg border border-white/20">
+                  <div className="flex items-center justify-between p-5 rounded-lg border border-mtf-border">
                     <div className="space-y-1">
-                      <p className="text-sm text-white">Connected Wallet</p>
+                      <p className="text-sm text-mtf-text">Connected Wallet</p>
                       <p className="text-lg">{publicKey ? truncateAddress(publicKey.toBase58()) : 'Not connected'}</p>
                     </div>
                     <button
                       onClick={handleDisconnect}
-                      className="px-5 py-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all flex items-center gap-2"
+                      className="px-5 py-2.5 rounded-lg border border-loss/30 bg-loss/10 text-loss hover:bg-loss/20 transition-all flex items-center gap-2"
                     >
                       <LogOut className="w-4 h-4" />
                       Disconnect
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-5 rounded-2xl border border-white/10">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-mtf-border">
                     <div className="space-y-1">
-                      <p className="text-sm text-white">Wallet Balance ({isDevnet ? 'Devnet' : 'Mainnet'})</p>
+                      <p className="text-sm text-mtf-text">Wallet Balance (Mainnet)</p>
                       <p className="text-lg">
                         {loading ? 'Loading...' : balance !== null ? `${balance.toFixed(4)} SOL` : 'N/A'}
                       </p>
                     </div>
-                    {isDevnet && (
-                      <a
-                        href="https://faucet.solana.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-5 py-2.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:border-white/30 hover:bg-white/5 transition-all flex items-center gap-2"
-                      >
-                        Get Devnet SOL
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
                   </div>
                 </div>
               </div>
@@ -384,19 +373,19 @@ export function Settings() {
 
             {/* X Account Section */}
             {activeSection === 'x-account' && (
-              <div className="rounded-2xl border border-white/10 backdrop-blur-sm p-8">
+              <div className="rounded-2xl border border-mtf-border backdrop-blur-sm p-8">
                 <div className="flex items-center gap-2 mb-6">
-                  <Twitter className="w-6 h-6 text-white/80" />
+                  <Twitter className="w-6 h-6 text-mtf-text" />
                   <h3 className="text-2xl">X Account</h3>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-2xl border border-white/10">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-mtf-border">
                     <div className="flex-1">
                       <p className="text-lg">X (Twitter) Account</p>
-                      <p className="text-sm text-white mt-1">
+                      <p className="text-sm text-mtf-text mt-1">
                         {isXConnected ? (
-                          <>Connected as <span className="text-white">@{xUsername}</span></>
+                          <>Connected as <span className="text-mtf-text">@{xUsername}</span></>
                         ) : (
                           'Link your X account to appear on the leaderboard'
                         )}
@@ -404,19 +393,19 @@ export function Settings() {
                     </div>
                     {xLoading ? (
                       <div className="px-5 py-2.5">
-                        <Loader2 className="w-5 h-5 animate-spin text-white/60" />
+                        <Loader2 className="w-5 h-5 animate-spin text-mtf-text-muted" />
                       </div>
                     ) : isXConnected ? (
                       <button
                         onClick={handleDisconnectX}
-                        className="px-5 py-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
+                        className="px-5 py-2.5 rounded-lg border border-loss/30 bg-loss/10 text-loss hover:bg-loss/20 transition-all"
                       >
                         Disconnect
                       </button>
                     ) : (
                       <button
                         onClick={handleConnectX}
-                        className="px-5 py-2.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:border-white/30 hover:bg-white/5 transition-all flex items-center gap-2"
+                        className="mtf-btn-secondary px-5 py-2.5 text-sm"
                       >
                         <Twitter className="w-4 h-4" />
                         Connect X
@@ -424,7 +413,7 @@ export function Settings() {
                     )}
                   </div>
 
-                  <p className="text-xs text-white/60 px-2">
+                  <p className="text-xs text-mtf-text-muted px-2">
                     Connecting your X account allows you to appear on leaderboards and share your fund performance.
                   </p>
                 </div>
@@ -433,24 +422,24 @@ export function Settings() {
 
             {/* Danger Zone Section */}
             {activeSection === 'danger' && (
-              <div className="rounded-2xl border border-red-500/30 backdrop-blur-sm p-8">
+              <div className="rounded-2xl border border-loss/30 backdrop-blur-sm p-8">
                 <div className="flex items-center gap-2 mb-6">
-                  <Trash2 className="w-6 h-6 text-red-400" />
-                  <h3 className="text-2xl text-red-400">Danger Zone</h3>
+                  <Trash2 className="w-6 h-6 text-loss" />
+                  <h3 className="text-2xl text-loss">Danger Zone</h3>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 rounded-2xl border border-red-500/20">
+                  <div className="flex items-center justify-between p-5 rounded-2xl border border-loss/20">
                     <div className="flex-1">
-                      <p className="text-lg text-white">Permanently Delete Account</p>
-                      <p className="text-sm text-white mt-1">
+                      <p className="text-lg text-mtf-text">Permanently Delete Account</p>
+                      <p className="text-sm text-mtf-text mt-1">
                         This action cannot be undone. All your data will be permanently deleted.
                       </p>
                     </div>
                     <button
                       onClick={handleDeleteAccount}
                       disabled={loading}
-                      className="px-5 py-2.5 rounded-lg border border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:border-red-500 transition-all disabled:opacity-50"
+                      className="px-5 py-2.5 rounded-lg border border-loss/50 bg-loss/20 text-loss hover:bg-loss/30 hover:border-loss transition-all disabled:opacity-50"
                     >
                       {loading ? 'Deleting...' : 'Delete Account'}
                     </button>

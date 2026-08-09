@@ -1,0 +1,264 @@
+/*
+ * Dexora design system — light/dark via :root + .dark tokens in theme.css.
+ * Used by marketing landing (.mtf-landing) and product app (.mtf-app).
+ */
+
+.mtf-landing,
+.mtf-app {
+	font-family: var(--font-sans);
+	color: var(--mtf-text);
+	background-color: var(--mtf-bg-subtle);
+	-webkit-font-smoothing: antialiased;
+
+	--background: var(--mtf-bg-subtle);
+	--foreground: var(--mtf-text);
+	--card: var(--mtf-bg);
+	--card-foreground: var(--mtf-text);
+	--popover: var(--mtf-bg);
+	--popover-foreground: var(--mtf-text);
+	--primary: var(--mtf-accent);
+	--primary-foreground: var(--mtf-on-accent);
+	--secondary: var(--mtf-bg-muted);
+	--secondary-foreground: var(--mtf-text);
+	--muted: var(--mtf-bg-muted);
+	--muted-foreground: var(--mtf-text-muted);
+	--accent: var(--mtf-accent-soft);
+	--accent-foreground: var(--mtf-text);
+	--border: var(--mtf-border);
+	--input: var(--mtf-border);
+	--input-background: var(--mtf-bg);
+	--ring: color-mix(in srgb, var(--mtf-accent) 20%, transparent);
+}
+
+.mtf-landing h1,
+.mtf-landing h2,
+.mtf-landing h3,
+.mtf-landing h4,
+.mtf-app h1,
+.mtf-app h2,
+.mtf-app h3,
+.mtf-app h4 {
+	font-family: var(--font-heading);
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	color: var(--mtf-text);
+}
+
+.mtf-landing p,
+.mtf-app p {
+	font-family: var(--font-sans);
+	line-height: 1.6;
+}
+
+.mtf-landing .mtf-mono,
+.mtf-app .mtf-mono {
+	font-family: var(--font-mono);
+}
+
+.mtf-landing .mtf-card,
+.mtf-app .mtf-card {
+	background: var(--mtf-bg);
+	border-radius: 0.75rem;
+	border: 1px solid var(--mtf-border);
+}
+
+.mtf-landing .mtf-btn-primary,
+.mtf-app .mtf-btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.625rem 1.25rem;
+	border-radius: 0.5rem;
+	background: var(--mtf-accent);
+	color: var(--mtf-on-accent);
+	font-family: var(--font-sans);
+	font-weight: 500;
+	font-size: 0.875rem;
+	transition: background-color 0.15s ease;
+}
+
+.mtf-landing .mtf-btn-primary:hover,
+.mtf-app .mtf-btn-primary:hover {
+	background: var(--mtf-accent-hover);
+}
+
+.mtf-landing .mtf-btn-secondary,
+.mtf-app .mtf-btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.625rem 1.25rem;
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--mtf-text);
+	font-family: var(--font-sans);
+	font-weight: 500;
+	font-size: 0.875rem;
+	border: 1px solid var(--mtf-border);
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mtf-landing .mtf-btn-secondary:hover,
+.mtf-app .mtf-btn-secondary:hover {
+	border-color: var(--mtf-text-subtle);
+	background: var(--mtf-bg-subtle);
+}
+
+.mtf-app .wallet-button {
+	border-color: var(--mtf-border);
+	color: var(--mtf-text-muted);
+	background: var(--mtf-bg);
+}
+
+.mtf-app .wallet-button:hover {
+	background: var(--mtf-accent-soft);
+	border-color: var(--mtf-accent);
+	color: var(--mtf-accent);
+}
+
+.mtf-app .mtf-nav-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	border-radius: 0.625rem;
+	padding: 0.7rem 1.25rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--mtf-text-muted);
+	transition: background-color 0.15s ease, color 0.15s ease;
+	white-space: nowrap;
+}
+
+.mtf-app .mtf-nav-link:hover {
+	background-color: var(--mtf-bg-muted);
+	color: var(--mtf-text);
+}
+
+.mtf-app .mtf-nav-link-active {
+	background-color: var(--mtf-accent);
+	color: var(--mtf-on-accent);
+}
+
+.mtf-app .mtf-nav-link-active:hover {
+	background-color: var(--mtf-accent-hover);
+	color: var(--mtf-on-accent);
+}
+
+.mtf-landing .mtf-input,
+.mtf-app .mtf-input,
+.mtf-landing input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='file']),
+.mtf-app input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='file']),
+.mtf-landing textarea,
+.mtf-app textarea,
+.mtf-landing select,
+.mtf-app select {
+	background-color: var(--mtf-bg);
+	border: 1px solid var(--mtf-border);
+	color: var(--mtf-text);
+}
+
+.mtf-landing input::placeholder,
+.mtf-app input::placeholder,
+.mtf-landing textarea::placeholder,
+.mtf-app textarea::placeholder {
+	color: var(--mtf-text-subtle);
+}
+
+.mtf-landing input:focus,
+.mtf-app input:focus,
+.mtf-landing textarea:focus,
+.mtf-app textarea:focus,
+.mtf-landing select:focus,
+.mtf-app select:focus {
+	border-color: var(--mtf-accent);
+	outline: none;
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--mtf-accent) 12%, transparent);
+}
+
+.mtf-landing .mtf-subtitle,
+.mtf-app .mtf-subtitle {
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--mtf-text-muted);
+	letter-spacing: -0.01em;
+	line-height: 1.4;
+}
+
+.mtf-landing .mtf-table-head,
+.mtf-app .mtf-table-head {
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--mtf-text-muted);
+	letter-spacing: -0.01em;
+}
+
+.mtf-landing .mtf-hero {
+	background: var(--mtf-bg);
+}
+
+.mtf-landing .mtf-hero-scene {
+	pointer-events: auto;
+}
+
+/* Legacy dark-class overrides inside app shell */
+.mtf-app .text-white {
+	color: var(--mtf-text);
+}
+
+.mtf-app .text-white\/25,
+.mtf-app .text-white\/30,
+.mtf-app .text-white\/35 {
+	color: var(--mtf-text-subtle);
+}
+
+.mtf-app .text-white\/40,
+.mtf-app .text-white\/45,
+.mtf-app .text-white\/50,
+.mtf-app .text-white\/60 {
+	color: var(--mtf-text-muted);
+}
+
+.mtf-app .text-white\/80 {
+	color: var(--mtf-text);
+}
+
+.mtf-app .bg-white\/5,
+.mtf-app .bg-white\/8,
+.mtf-app .bg-white\/10,
+.mtf-app .bg-white\/20,
+.mtf-app .hover\:bg-white\/5:hover,
+.mtf-app .hover\:bg-white\/10:hover,
+.mtf-app .hover\:bg-white\/20:hover,
+.mtf-app .hover\:bg-white\/\[0\.02\]:hover,
+.mtf-app .hover\:bg-white\/\[0\.04\]:hover,
+.mtf-app .bg-white\/\[0\.02\],
+.mtf-app .bg-white\/\[0\.03\],
+.mtf-app .bg-white\/\[0\.04\],
+.mtf-app .bg-white\/\[0\.06\] {
+	background-color: var(--mtf-bg-muted);
+}
+
+.mtf-app .hover\:text-white:hover,
+.mtf-app .hover\:text-white\/80:hover {
+	color: var(--mtf-text);
+}
+
+.mtf-app .bg-\[\#06060b\],
+.mtf-app .bg-\[\#0d0d14\],
+.mtf-app .bg-\[\#141517\] {
+	background-color: var(--mtf-bg-subtle);
+}
+
+.mtf-app .text-primary-foreground,
+.mtf-app .mtf-btn-primary,
+.mtf-app .mtf-btn-primary .text-white,
+.mtf-app .mtf-nav-link-active {
+	color: var(--mtf-on-accent);
+}
+
+.mtf-logo-mark {
+	display: block;
+}
