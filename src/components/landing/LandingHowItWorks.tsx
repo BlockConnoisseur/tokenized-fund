@@ -1,8 +1,6 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import {
-	Area,
-	AreaChart,
 	Bar,
 	BarChart,
 	CartesianGrid,
@@ -16,46 +14,62 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
-import { Layers, LineChart as LineChartIcon, PieChart as PieChartIcon, Wallet } from 'lucide-react'
+import {
+	Layers,
+	LineChart as LineChartIcon,
+	Loader2,
+	PieChart as PieChartIcon,
+	Wallet,
+} from 'lucide-react'
 import { useChartTheme } from '../../hooks/useChartTheme'
+import { apiGet } from '../../lib/api'
 import type { LandingProps } from './types'
 
 const EASE = [0.16, 1, 0.3, 1] as const
+const NETWORK = 'mainnet-beta'
 
-const PERFORMANCE_DATA = [
-	{ day: 'Mon', value: 100 },
-	{ day: 'Tue', value: 103 },
-	{ day: 'Wed', value: 101 },
-	{ day: 'Thu', value: 108 },
-	{ day: 'Fri', value: 112 },
-	{ day: 'Sat', value: 115 },
-	{ day: 'Sun', value: 118 },
-]
+interface LandingStats {
+	success: boolean
+	featured: {
+		id: string
+		name: string
+		returnPercentage: number
+		allocation: Array<{ name: string; value: number }>
+		totalInvested: number
+		investmentCount: number
+	} | null
+	returns: Array<{
+		fund: string
+		fullName: string
+		id: string
+		returnPct: number
+	}>
+	volumeByFund: Array<{
+		fund: string
+		fullName: string
+		id: string
+		vol: number
+	}>
+	feesOverTime: Array<{ label: string; earned: number }>
+	totals: {
+		fundCount: number
+		totalInvestedSol: number
+		totalCreatorFeesSol: number
+	}
+}
 
-const ALLOCATION_DATA = [
-	{ name: 'APPLX', value: 28 },
-	{ name: 'NVDAX', value: 22 },
-	{ name: 'SPYX', value: 18 },
-	{ name: 'TSLAX', value: 15 },
-	{ name: 'Other', value: 17 },
-]
-
-const VOLUME_DATA = [
-	{ fund: 'Tech', vol: 42 },
-	{ fund: 'Mag7', vol: 68 },
-	{ fund: 'Index', vol: 35 },
-	{ fund: 'Growth', vol: 51 },
-	{ fund: 'Balanced', vol: 47 },
-]
-
-const FEES_DATA = [
-	{ wk: 'W1', earned: 0.12 },
-	{ wk: 'W2', earned: 0.18 },
-	{ wk: 'W3', earned: 0.15 },
-	{ wk: 'W4', earned: 0.24 },
-	{ wk: 'W5', earned: 0.31 },
-	{ wk: 'W6', earned: 0.28 },
-]
+const EMPTY_STATS: LandingStats = {
+	success: true,
+	featured: null,
+	returns: [],
+	volumeByFund: [],
+	feesOverTime: [],
+	totals: {
+		fundCount: 0,
+		totalInvestedSol: 0,
+		totalCreatorFeesSol: 0,
+	},
+}
 
 const STEPS = [
 	{
@@ -102,12 +116,57 @@ function BentoCard({
 	)
 }
 
+function EmptyChart({ message }: { message: string }) {
+	return (
+		<div className="flex h-full min-h-[10rem] items-center justify-center rounded-xl border border-dashed border-mtf-border bg-mtf-bg-subtle px-4 text-center text-sm text-mtf-text-muted">
+			{message}
+		</div>
+	)
+}
+
+function formatReturn(value: number): string {
+	const sign = value > 0 ? '+' : ''
+	return `${sign}${value.toFixed(1)}%`
+}
+
 export function LandingHowItWorks({ onEnterApp }: LandingProps) {
 	const chart = useChartTheme()
-	const allocation = ALLOCATION_DATA.map((item, i) => ({
+	const [stats, setStats] = useState<LandingStats>(EMPTY_STATS)
+	const [loading, setLoading] = useState(true)
+
+	useEffect(() => {
+		let cancelled = false
+		;(async () => {
+			try {
+				setLoading(true)
+				const data = await apiGet<LandingStats>(
+					`/api/landing/stats?network=${NETWORK}`,
+					EMPTY_STATS,
+				)
+				if (!cancelled) setStats(data)
+			} catch {
+				if (!cancelled) setStats(EMPTY_STATS)
+			} finally {
+				if (!cancelled) setLoading(false)
+			}
+		})()
+		return () => {
+			cancelled = true
+		}
+	}, [])
+
+	const allocation = (stats.featured?.allocation ?? []).map((item, i) => ({
 		...item,
-		color: chart.pieColors[i] ?? chart.accent,
+		color: chart.pieColors[i % chart.pieColors.length] ?? chart.accent,
 	}))
+
+	const featuredReturn = stats.featured?.returnPercentage ?? 0
+	const returnTone =
+		featuredReturn > 0
+			? 'text-gain'
+			: featuredReturn < 0
+				? 'text-loss'
+				: 'text-mtf-text'
 
 	return (
 		<section id="how-it-works" className="px-4 py-16 sm:px-6 md:py-24">
@@ -127,120 +186,155 @@ export function LandingHowItWorks({ onEnterApp }: LandingProps) {
 						Create weighted baskets of tokenized stocks, let others invest with
 						SOL, and earn fees on every trade. All non-custodial on Solana.
 					</p>
+					{!loading && stats.totals.fundCount > 0 ? (
+						<p className="mt-3 text-sm text-mtf-text-subtle">
+							Live mainnet · {stats.totals.fundCount} funds ·{' '}
+							{stats.totals.totalInvestedSol.toFixed(2)} SOL invested ·{' '}
+							{stats.totals.totalCreatorFeesSol.toFixed(3)} SOL creator fees
+						</p>
+					) : null}
 				</motion.div>
 
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
 					<BentoCard className="md:col-span-8" delay={0.05}>
 						<p className="mtf-subtitle mb-1">Fund performance</p>
-						<h3 className="font-heading text-lg font-bold text-mtf-text">
-							+18.2% this week
-						</h3>
-						<p className="mt-1 text-sm text-mtf-text-muted">
-							Example basket: APPLX, NVDAX, SPYX, TSLAX
-						</p>
-						<div className="mt-5 h-52 sm:h-60">
-							<ResponsiveContainer width="100%" height="100%">
-								<AreaChart
-									data={PERFORMANCE_DATA}
-									margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
-								>
-									<defs>
-										<linearGradient id="landingPerf" x1="0" y1="0" x2="0" y2="1">
-											<stop
-												offset="0%"
-												stopColor={chart.accent}
-												stopOpacity={chart.gradientOpacity}
-											/>
-											<stop
-												offset="100%"
-												stopColor={chart.accent}
-												stopOpacity={0}
-											/>
-										</linearGradient>
-									</defs>
-									<CartesianGrid
-										strokeDasharray="2 6"
-										stroke={chart.grid}
-										vertical={false}
-									/>
-									<XAxis
-										dataKey="day"
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-									/>
-									<YAxis
-										domain={['dataMin - 2', 'dataMax + 2']}
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-										width={32}
-									/>
-									<Tooltip
-										contentStyle={chart.tooltip}
-										itemStyle={chart.tooltipItem}
-										labelStyle={chart.tooltipItem}
-										formatter={(v) => [`${v}`, 'Index']}
-										cursor={{ stroke: chart.cursorStroke, strokeWidth: 1 }}
-									/>
-									<Area
-										type="monotone"
-										dataKey="value"
-										stroke={chart.accent}
-										strokeWidth={2}
-										fill="url(#landingPerf)"
-										dot={false}
-										activeDot={{ r: 4, fill: chart.accent, strokeWidth: 0 }}
-									/>
-								</AreaChart>
-							</ResponsiveContainer>
-						</div>
+						{loading ? (
+							<div className="flex h-60 items-center justify-center text-mtf-text-muted">
+								<Loader2 className="h-5 w-5 animate-spin" />
+							</div>
+						) : stats.featured ? (
+							<>
+								<h3 className={`font-heading text-lg font-bold ${returnTone}`}>
+									{formatReturn(featuredReturn)} since listing
+								</h3>
+								<p className="mt-1 text-sm text-mtf-text-muted">
+									{stats.featured.name}
+									{stats.featured.allocation.length > 0
+										? ` · ${stats.featured.allocation
+												.slice(0, 4)
+												.map((t) => t.name)
+												.join(', ')}`
+										: ''}
+								</p>
+								<div className="mt-5 h-52 sm:h-60">
+									{stats.returns.length > 0 ? (
+										<ResponsiveContainer width="100%" height="100%">
+											<BarChart
+												data={stats.returns}
+												margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+											>
+												<CartesianGrid
+													strokeDasharray="2 6"
+													stroke={chart.grid}
+													vertical={false}
+												/>
+												<XAxis
+													dataKey="fund"
+													tick={{ fill: chart.tick, fontSize: 11 }}
+													axisLine={false}
+													tickLine={false}
+												/>
+												<YAxis
+													tick={{ fill: chart.tick, fontSize: 11 }}
+													axisLine={false}
+													tickLine={false}
+													width={36}
+													tickFormatter={(v) => `${v}%`}
+												/>
+												<Tooltip
+													contentStyle={chart.tooltip}
+													itemStyle={chart.tooltipItem}
+													labelStyle={chart.tooltipItem}
+													formatter={(v, _n, item) => [
+														`${Number(v).toFixed(2)}%`,
+														item.payload.fullName || 'Return',
+													]}
+													cursor={{ fill: chart.cursorFill }}
+												/>
+												<Bar
+													dataKey="returnPct"
+													fill={chart.accent}
+													radius={[6, 6, 0, 0]}
+													maxBarSize={40}
+												/>
+											</BarChart>
+										</ResponsiveContainer>
+									) : (
+										<EmptyChart message="No fund returns yet on mainnet." />
+									)}
+								</div>
+							</>
+						) : (
+							<>
+								<h3 className="font-heading text-lg font-bold text-mtf-text">
+									No listed funds yet
+								</h3>
+								<p className="mt-1 text-sm text-mtf-text-muted">
+									Returns since listing appear here from live mainnet data.
+								</p>
+								<div className="mt-5 h-52 sm:h-60">
+									<EmptyChart message="Deploy the first fund to populate this chart." />
+								</div>
+							</>
+						)}
 					</BentoCard>
 
 					<BentoCard className="md:col-span-4" delay={0.1}>
 						<p className="mtf-subtitle mb-1">Allocation</p>
 						<h3 className="font-heading text-lg font-bold text-mtf-text">
-							Weight breakdown
+							{stats.featured ? stats.featured.name : 'Weight breakdown'}
 						</h3>
-						<div className="mt-4 h-44">
-							<ResponsiveContainer width="100%" height="100%">
-								<PieChart>
-									<Pie
-										data={allocation}
-										cx="50%"
-										cy="50%"
-										innerRadius={42}
-										outerRadius={68}
-										paddingAngle={2}
-										dataKey="value"
-									>
-										{allocation.map((entry) => (
-											<Cell key={entry.name} fill={entry.color} />
-										))}
-									</Pie>
-									<Tooltip
-										contentStyle={chart.tooltip}
-										itemStyle={chart.tooltipItem}
-										labelStyle={chart.tooltipItem}
-										formatter={(v, _n, item) => [
-											`${v}%`,
-											item.payload.name,
-										]}
-									/>
-								</PieChart>
-							</ResponsiveContainer>
-						</div>
-						<ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-mtf-text-muted">
-							{allocation.map((item) => (
-								<li key={item.name} className="flex items-center gap-1.5">
-									<span
-										className="h-2 w-2 shrink-0 rounded-full"
-										style={{ backgroundColor: item.color }}
-									/>
-									{item.name} {item.value}%
-								</li>
-							))}
-						</ul>
+						{loading ? (
+							<div className="flex h-52 items-center justify-center text-mtf-text-muted">
+								<Loader2 className="h-5 w-5 animate-spin" />
+							</div>
+						) : allocation.length > 0 ? (
+							<>
+								<div className="mt-4 h-44">
+									<ResponsiveContainer width="100%" height="100%">
+										<PieChart>
+											<Pie
+												data={allocation}
+												cx="50%"
+												cy="50%"
+												innerRadius={42}
+												outerRadius={68}
+												paddingAngle={2}
+												dataKey="value"
+											>
+												{allocation.map((entry) => (
+													<Cell key={entry.name} fill={entry.color} />
+												))}
+											</Pie>
+											<Tooltip
+												contentStyle={chart.tooltip}
+												itemStyle={chart.tooltipItem}
+												labelStyle={chart.tooltipItem}
+												formatter={(v, _n, item) => [
+													`${v}%`,
+													item.payload.name,
+												]}
+											/>
+										</PieChart>
+									</ResponsiveContainer>
+								</div>
+								<ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-mtf-text-muted">
+									{allocation.slice(0, 6).map((item) => (
+										<li key={item.name} className="flex items-center gap-1.5">
+											<span
+												className="h-2 w-2 shrink-0 rounded-full"
+												style={{ backgroundColor: item.color }}
+											/>
+											{item.name} {item.value}%
+										</li>
+									))}
+								</ul>
+							</>
+						) : (
+							<div className="mt-4">
+								<EmptyChart message="Allocation weights show for the top live fund." />
+							</div>
+						)}
 					</BentoCard>
 
 					{STEPS.map((step, i) => {
@@ -270,94 +364,117 @@ export function LandingHowItWorks({ onEnterApp }: LandingProps) {
 					<BentoCard className="md:col-span-6" delay={0.32}>
 						<p className="mtf-subtitle mb-1">Volume by fund</p>
 						<h3 className="font-heading text-lg font-bold text-mtf-text">
-							SOL traded (7d)
+							SOL invested (mainnet)
 						</h3>
 						<div className="mt-4 h-40">
-							<ResponsiveContainer width="100%" height="100%">
-								<BarChart
-									data={VOLUME_DATA}
-									margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-								>
-									<CartesianGrid
-										strokeDasharray="2 6"
-										stroke={chart.grid}
-										vertical={false}
-									/>
-									<XAxis
-										dataKey="fund"
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-									/>
-									<YAxis
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-										width={28}
-									/>
-									<Tooltip
-										contentStyle={chart.tooltip}
-										itemStyle={chart.tooltipItem}
-										labelStyle={chart.tooltipItem}
-										formatter={(v) => [`${v} SOL`, 'Volume']}
-										cursor={{ fill: chart.cursorFill }}
-									/>
-									<Bar
-										dataKey="vol"
-										fill={chart.accent}
-										radius={[6, 6, 0, 0]}
-										maxBarSize={36}
-									/>
-								</BarChart>
-							</ResponsiveContainer>
+							{loading ? (
+								<div className="flex h-full items-center justify-center text-mtf-text-muted">
+									<Loader2 className="h-5 w-5 animate-spin" />
+								</div>
+							) : stats.volumeByFund.length > 0 ? (
+								<ResponsiveContainer width="100%" height="100%">
+									<BarChart
+										data={stats.volumeByFund}
+										margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+									>
+										<CartesianGrid
+											strokeDasharray="2 6"
+											stroke={chart.grid}
+											vertical={false}
+										/>
+										<XAxis
+											dataKey="fund"
+											tick={{ fill: chart.tick, fontSize: 11 }}
+											axisLine={false}
+											tickLine={false}
+										/>
+										<YAxis
+											tick={{ fill: chart.tick, fontSize: 11 }}
+											axisLine={false}
+											tickLine={false}
+											width={28}
+										/>
+										<Tooltip
+											contentStyle={chart.tooltip}
+											itemStyle={chart.tooltipItem}
+											labelStyle={chart.tooltipItem}
+											formatter={(v, _n, item) => [
+												`${Number(v).toFixed(4)} SOL`,
+												item.payload.fullName || 'Invested',
+											]}
+											cursor={{ fill: chart.cursorFill }}
+										/>
+										<Bar
+											dataKey="vol"
+											fill={chart.accent}
+											radius={[6, 6, 0, 0]}
+											maxBarSize={36}
+										/>
+									</BarChart>
+								</ResponsiveContainer>
+							) : (
+								<EmptyChart message="No SOL investments recorded on mainnet yet." />
+							)}
 						</div>
 					</BentoCard>
 
 					<BentoCard className="md:col-span-6" delay={0.37}>
 						<p className="mtf-subtitle mb-1">Creator earnings</p>
 						<h3 className="font-heading text-lg font-bold text-mtf-text">
-							Fees over time
+							{stats.totals.totalCreatorFeesSol > 0
+								? `${stats.totals.totalCreatorFeesSol.toFixed(3)} SOL total fees`
+								: 'Fees over time'}
 						</h3>
 						<div className="mt-4 h-40">
-							<ResponsiveContainer width="100%" height="100%">
-								<LineChart
-									data={FEES_DATA}
-									margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-								>
-									<CartesianGrid
-										strokeDasharray="2 6"
-										stroke={chart.grid}
-										vertical={false}
-									/>
-									<XAxis
-										dataKey="wk"
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-									/>
-									<YAxis
-										tick={{ fill: chart.tick, fontSize: 11 }}
-										axisLine={false}
-										tickLine={false}
-										width={28}
-										tickFormatter={(v) => `${v}`}
-									/>
-									<Tooltip
-										contentStyle={chart.tooltip}
-										itemStyle={chart.tooltipItem}
-										labelStyle={chart.tooltipItem}
-										formatter={(v) => [`${v} SOL`, 'Earned']}
-									/>
-									<Line
-										type="monotone"
-										dataKey="earned"
-										stroke={chart.accent}
-										strokeWidth={2}
-										dot={{ r: 3, fill: chart.accent, strokeWidth: 0 }}
-										activeDot={{ r: 5, fill: chart.accent }}
-									/>
-								</LineChart>
-							</ResponsiveContainer>
+							{loading ? (
+								<div className="flex h-full items-center justify-center text-mtf-text-muted">
+									<Loader2 className="h-5 w-5 animate-spin" />
+								</div>
+							) : stats.feesOverTime.length > 0 ? (
+								<ResponsiveContainer width="100%" height="100%">
+									<LineChart
+										data={stats.feesOverTime}
+										margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+									>
+										<CartesianGrid
+											strokeDasharray="2 6"
+											stroke={chart.grid}
+											vertical={false}
+										/>
+										<XAxis
+											dataKey="label"
+											tick={{ fill: chart.tick, fontSize: 11 }}
+											axisLine={false}
+											tickLine={false}
+										/>
+										<YAxis
+											tick={{ fill: chart.tick, fontSize: 11 }}
+											axisLine={false}
+											tickLine={false}
+											width={28}
+										/>
+										<Tooltip
+											contentStyle={chart.tooltip}
+											itemStyle={chart.tooltipItem}
+											labelStyle={chart.tooltipItem}
+											formatter={(v) => [
+												`${Number(v).toFixed(4)} SOL`,
+												'Creator fees',
+											]}
+										/>
+										<Line
+											type="monotone"
+											dataKey="earned"
+											stroke={chart.accent}
+											strokeWidth={2}
+											dot={{ r: 3, fill: chart.accent, strokeWidth: 0 }}
+											activeDot={{ r: 5, fill: chart.accent }}
+										/>
+									</LineChart>
+								</ResponsiveContainer>
+							) : (
+								<EmptyChart message="Creator fee history appears as trades settle on mainnet." />
+							)}
 						</div>
 					</BentoCard>
 				</div>
